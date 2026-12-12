@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 
 type Stage = 'welcome' | 'games' | 'play';
 type TeamMode = 'solo' | 'two' | 'four';
-type TopicKey = 'cursed' | 'islamic' | 'celebs' | 'riddles' | 'numbers' | 'general';
+type TopicKey = 'cursed' | 'islamic' | 'celebs' | 'riddles' | 'numbers' | 'general' | 'comedy';
 
 interface QuestionItem {
   question: string;
@@ -43,14 +43,14 @@ interface BrandConfig {
   fontScale: number;
 }
 
-const STORAGE_KEY = 'az_live_games_v3_state';
+const STORAGE_KEY = 'az_live_games_v4_state';
 
 const DEFAULT_CONFIG: BrandConfig = {
   siteTitle: 'منصة AZ التفاعلية للبث المباشر',
-  subtitle: 'تناغم الفضي والبنفسجي والأزرق والذهبي والرمادي • بنوك أسئلة مستقلة وتحديات متجددة',
+  subtitle: 'عرض كامل الشاشة • تفاعل مباشر داخل الجولة • الفضي والبنفسجي والأزرق والذهبي والرمادي',
   welcomeTitle: 'مرحباً بكم في منصة AZ للبث المباشر',
   welcomeBody:
-    'اختر لعبتك من بين 32 تحدياً منظماً، بدّل بين اللعب الفردي أو فريقين أو 4 فرق، واستمتع بأسئلة غنية ومتنوعة بدون تكرار مع تفاعل فوري على الشاشة.',
+    'واجهة كاملة الشاشة مصممة للبث المباشر مع 33 لعبة، تفاعل فوري للمؤقت وردود الفعل داخل الجولة، وبنوك أسئلة مستقلة بدون تكرار.',
   welcomeButton: 'الدخول إلى قاعة الألعاب ←',
   platinumBannerText: 'AZ PLATINUM CHROME • إصدار البث الملكي',
   silverColor: '#cbd5e1',
@@ -60,8 +60,221 @@ const DEFAULT_CONFIG: BrandConfig = {
   grayColor: '#64748b',
   bgColor: '#070912',
   panelColor: '#111627',
-  fontScale: 1.15,
+  fontScale: 1.05,
 };
+
+const COMEDY_BANK: QuestionItem[] = [
+  {
+    question: 'إذا قلت لصديقك «أنا ما آكل كثير» وبعد دقيقتين طلبت صحن ثاني، وش تبريرك الكوميدي؟',
+    options: ['هذا الصحن الأول بس مقسوم نصين', 'كنت أجرب جودة الملعقة', 'الصحن الأول كان للتسخين', 'الجاذبية سحبت الأكل'],
+    answer: 'هذا الصحن الأول بس مقسوم نصين',
+    hint: 'أقوى تصريف في تاريخ الموائد',
+  },
+  {
+    question: 'جاوبت غلط على سؤال سهل قدام الجمهور، وش أسرع حركة إنقاذ؟',
+    options: ['أقول كنت أختبر تركيزكم', 'ألوم الكيبورد والماوس', 'أغير الموضوع وأسأل عن الطقس', 'أبتسم بثقة كأني قاصدها'],
+    answer: 'أقول كنت أختبر تركيزكم',
+    hint: 'الثقة بالنفس تغطي أي زلة',
+  },
+  {
+    question: 'ليش المنبه يرن الساعة 7 الصبح وإنت تحس إنك نمت دقيقتين بس؟',
+    options: ['الوقت يسرّع وقت النوم', 'المنبه عنده حس فكاهي', 'الوسادة فيها مغناطيس', 'الساعة ترجع للخلف سراً'],
+    answer: 'الوقت يسرّع وقت النوم',
+    hint: 'أقصر خمس دقائق في حياة الإنسان',
+  },
+  {
+    question: 'إذا دخلت غرفة ونسيت وش كنت تبي منها، وش صار فعلياً؟',
+    options: ['الغرفة سوت لي إعادة ضبط', 'الذاكرة أخذت استراحة قصيرة', 'جيت أسلم على الجدار', 'أختبر سرعة خطواتي'],
+    answer: 'الغرفة سوت لي إعادة ضبط',
+    hint: 'موقف يتكرر يومياً بدون إنذار',
+  },
+  {
+    question: 'وش تسوي لو شحنت جوالك 100% وفصلته ولقيته 99% بنفس الثانية؟',
+    options: ['أعتبر الـ 1% ضريبة خدمة', 'أشكره على الصدق', 'أرجعه للشاحن وأعاقبه', 'أقول له شد حيلك'],
+    answer: 'أعتبر الـ 1% ضريبة خدمة',
+    hint: 'دايم الـ 1% يطير بسرعة',
+  },
+  {
+    question: 'لو قطّتك طالعت فيك بنظرة جدية جداً، وش تتوقع تفكر فيه؟',
+    options: ['متى يجي موعد الأكل الجاي؟', 'هذا ليش قاعد في بيتي؟', 'خلني أتجاهله شوي', 'الوضع تحت السيطرة'],
+    answer: 'متى يجي موعد الأكل الجاي؟',
+    hint: 'البطن أولاً عند كل الكائنات',
+  },
+  {
+    question: 'وش أسرع شيء يختفي أول ما تقول «ببدأ دايت من بكرة»؟',
+    options: ['الحلويات والقهوة المحلاة', 'الشهية المفتوحة', 'الخطط الطموحة', 'كل ما سبق معاً'],
+    answer: 'كل ما سبق معاً',
+    hint: 'دايت بكرة دايم يبدأ بعد بكرة',
+  },
+  {
+    question: 'لو جاك سؤال صعب في البث وما عرفت جوابه، وش تقول؟',
+    options: ['هذا السؤال يحتاج لجنة تحكيم', 'نترك الإجابة للجمهور الأسطوري', 'الجواب واضح بس ما أبي أحرقه', 'ننتقل للي بعده بحماس'],
+    answer: 'نترك الإجابة للجمهور الأسطوري',
+    hint: 'الجمهور دايم جاهز للفزعة',
+  },
+  {
+    question: 'ليش الواحد إذا قال «خمس دقائق وأطلع» يطلع بعد 45 دقيقة؟',
+    options: ['دقائقه مطاطية', 'يلقى شغلة ثانية بالطريق', 'يودع الجدار والحذاء', 'الزمن يتمدد عند الباب'],
+    answer: 'دقائقه مطاطية',
+    hint: 'الخمس دقائق عند البعض ساعة كاملة',
+  },
+  {
+    question: 'إذا فتحت الثلاجة وطالعت فيها بدون ما تاخذ شيء، وش الهدف؟',
+    options: ['تحديث البيانات البصرية', 'التأكد إن الأكل بمكانه', 'تبريد الوجه شوي', 'مراجعة المخزون'],
+    answer: 'تحديث البيانات البصرية',
+    hint: 'نظرة تفقدية سريعة وبدون سبب واضح',
+  },
+  {
+    question: 'لو ضحكت في وقت ما ينفع تضحك فيه، وش ردة فعلك؟',
+    options: ['أحول الضحكة إلى كحة مفاجئة', 'أطالع السقف بتركيز', 'أغطي وجهي كأني أفكر', 'أقول دخلت بعيني غبرة'],
+    answer: 'أحول الضحكة إلى كحة مفاجئة',
+    hint: 'الكحة الوهمية أقدم حيلة في التاريخ',
+  },
+  {
+    question: 'وش أكثر جملة تسمعها إذا ضاع شيء وهو بيدك؟',
+    options: ['وين راح؟ توه كان هنا!', 'أحد ماخذ غرضي؟', 'أكيد وقع خلف الكنبة', 'طيب هو بيدي أصلاً'],
+    answer: 'وين راح؟ توه كان هنا!',
+    hint: 'تكتشف الحقيقة بعد دقيقتين بحث',
+  },
+  {
+    question: 'لو فريقك خسر 50 نقطة وجيت تعوضها، وش شعار الجولة؟',
+    options: ['الخسارة بروفة للعودة', 'نقاطنا في إجازة قصيرة', 'الجاي أقوى وأضحك', 'اللعبة لسه في بدايتها'],
+    answer: 'الخسارة بروفة للعودة',
+    hint: 'روح رياضية وضحك قبل كل شيء',
+  },
+  {
+    question: 'وش يصير لو قلت للبطارية «خليك صامدة» وهي على 2%؟',
+    options: ['تتحمس وتصمد دقيقة إضافية', 'تطفي فور التحدي', 'تطلب شاحن مستعجل', 'تقول أبشر بس لا تطول'],
+    answer: 'تتحمس وتصمد دقيقة إضافية',
+    hint: 'الدقيقة الأخيرة دايم فيها أكشن',
+  },
+  {
+    question: 'إذا سألك أحد «صاحي؟» وأنت مغمض ومغطى بالبطانية، وش الجواب؟',
+    options: ['لا، أكلمك في الحلم', 'إيه بس عيوني نايمة', 'نص صاحي ونص نايم', 'مين يسأل؟'],
+    answer: 'لا، أكلمك في الحلم',
+    hint: 'جواب كلاسيكي لكل نايم',
+  },
+  {
+    question: 'وش أكثر شيء يختبر أعصابك وقت البث المباشر؟',
+    options: ['اللي يكتب «وش اللعبة؟» وهي مكتوبة', 'التعليقات السريعة ورا بعض', 'نسيان فكرة كنت بقولها', 'كلها تزيد الحماس'],
+    answer: 'اللي يكتب «وش اللعبة؟» وهي مكتوبة',
+    hint: 'موقف مألوف لكل صاحب بث',
+  },
+  {
+    question: 'لو صرت حكم مباراة كوميدية، وش أول قرار تسويه؟',
+    options: ['بطاقة صفراء للي يجاوب ببطء', 'ركلة جزاء ضاحكة', 'إعادة اللقطة بالحركة البطيئة', 'نقاط إضافية لأفضل نكتة'],
+    answer: 'بطاقة صفراء للي يجاوب ببطء',
+    hint: 'القانون كوميدي والضحك مضمون',
+  },
+  {
+    question: 'وش تسوي لو طاح منك الجوال على وجهك وأنت مستلقي؟',
+    options: ['أقول الحمد لله خفيف', 'أتأكد إن الشاشة سليمة أولاً', 'أقوم أجلس فوراً', 'أعتبره تنبيه أصحى'],
+    answer: 'أتأكد إن الشاشة سليمة أولاً',
+    hint: 'سلامة الشاشة أولوية قصوى',
+  },
+  {
+    question: 'لو قال لك صاحبك «عندي لك سر بس لا تقول لأحد»، وش تتوقع؟',
+    options: ['شيء الكل يعرفه قبلي', 'معلومة خفيفة جداً', 'مقلب بسيط', 'قصة طويلة بلا نهاية'],
+    answer: 'شيء الكل يعرفه قبلي',
+    hint: 'الأسرار أحياناً تكون مكشوفة',
+  },
+  {
+    question: 'وش أحسن وصف للي يجاوب بسرعة ويطلع غلط؟',
+    options: ['صاروخ بدون رادار', 'أسرع خطأ في التاريخ', 'حماس سابق للواقع', 'محاولة شجاعة جداً'],
+    answer: 'صاروخ بدون رادار',
+    hint: 'السرعة حلوة بس الدقة أحلى',
+  },
+  {
+    question: 'إذا طلبت قهوة وقلت «بدون سكر» وطلعت حالية، وش تقول؟',
+    options: ['هذي قهوة متفائلة', 'الباريستا كريم زيادة', 'أشربها وأعديها', 'مفاجأة حلوة غير متوقعة'],
+    answer: 'هذي قهوة متفائلة',
+    hint: 'خليها تعدي بابتسامة',
+  },
+  {
+    question: 'وش أكثر كلمة تطلع منك إذا نسيت كلمة السر؟',
+    options: ['أكيد هذي هي... لا مو هي', 'طيب وش حطيت المرة اللي فاتت؟', 'خلني أجرب رقم قديم', 'أخيراً ضبطت!'],
+    answer: 'أكيد هذي هي... لا مو هي',
+    hint: 'رحلة البحث عن كلمة السر',
+  },
+  {
+    question: 'لو شاركت في سباق الجري، وش مركزك المثالي؟',
+    options: ['الأول من الأخير بابتسامة', 'المركز الأول أكيد', 'المهم أوصل للنهاية', 'اللي يوقف يرتاح'],
+    answer: 'المهم أوصل للنهاية',
+    hint: 'الوصول بروح حلوة هو المكسب',
+  },
+  {
+    question: 'وش تسوي إذا قال لك المذيع «باقي 3 ثواني» وأنت لسه تفكر؟',
+    options: ['أختار أسرع خيار وأضحك', 'أرفع صوتي بالحماس', 'أقول اخترت خلاص', 'أضغط بثقة مطلقة'],
+    answer: 'أختار أسرع خيار وأضحك',
+    hint: 'الثواني الأخيرة دايم ممتعة',
+  },
+  {
+    question: 'ليش الكيس اللي جوا الكيس نحتفظ فيه «للاحتياط»؟',
+    options: ['عشان يصير عندنا أكياس أكثر', 'ثقافة الاحتياط العالمية', 'ممكن نحتاجه بعد عشر سنين', 'عشان نحطه جوا كيس ثالث'],
+    answer: 'عشان نحطه جوا كيس ثالث',
+    hint: 'الأكياس تتكاثر في الدرج',
+  },
+  {
+    question: 'لو جاك مقلب كوميدي في الجولة، وش أفضل رد فعل؟',
+    options: ['أضحك وأكمل اللعب', 'أردها بمقلب أذكى', 'أحسبها نقطة ضحك', 'أرفع راية الاستسلام الكوميدي'],
+    answer: 'أضحك وأكمل اللعب',
+    hint: 'الضحك يكسب الجولة',
+  },
+  {
+    question: 'وش أكثر شيء يبين إنك مستعد للنوم فعلاً؟',
+    options: ['الجوال يطيح من يدك', 'تقرأ السطر ثلاث مرات', 'ترد بكلمة واحدة بس', 'كل ما سبق'],
+    answer: 'كل ما سبق',
+    hint: 'علامات النوم الواضحة',
+  },
+  {
+    question: 'لو اخترت إجابة خطأ في «مقلب الكوميديا»، وش الجائزة المعنوية؟',
+    options: ['صفقة تحفيز وضحكة جماعية', 'لقب مستكشف الأخطاء', 'نقاط خبرة في المقالب', 'فرصة ثانية للتعويض'],
+    answer: 'صفقة تحفيز وضحكة جماعية',
+    hint: 'حتى الغلط هنا له طعم ثاني',
+  },
+  {
+    question: 'وش تقول لو سألوك «ليش تأخرت؟» وأنت جاهز من بدري؟',
+    options: ['كنت أضبط الهيبة', 'أراجع الخطة الأخيرة', 'أستنى اللحظة المناسبة', 'جيت بالوقت المثالي'],
+    answer: 'أستنى اللحظة المناسبة',
+    hint: 'التوقيت الدرامي مطلوب',
+  },
+  {
+    question: 'إذا شفت سؤال طويل جداً في لعبة كوميدية، وش تتوقع؟',
+    options: ['الجواب أبسط مما أتخيل', 'مقلب مخفي بين السطور', 'خيار يضحك أكثر من الباقي', 'كل الاحتمالات واردة'],
+    answer: 'خيار يضحك أكثر من الباقي',
+    hint: 'دقق في الخيارات بابتسامة',
+  },
+  {
+    question: 'وش أكثر حركة تسويها وقت التفكير العميق؟',
+    options: ['أطالع فوق كأن الجواب مكتوب', 'أحرك القلم أو إصبعي', 'أعيد قراءة السؤال بصوت عالٍ', 'أبتسم وأختار'],
+    answer: 'أطالع فوق كأن الجواب مكتوب',
+    hint: 'النظرة العلوية الشهيرة',
+  },
+  {
+    question: 'لو فريقك جمع نقاط كثيرة، وش يقول الخصم عادةً؟',
+    options: ['الحظ وقف معكم اليوم', 'الجولة الجاية لنا', 'تستاهلون بس انتظروا', 'المنافسة لسه مشتعلة'],
+    answer: 'الجولة الجاية لنا',
+    hint: 'التحدي مستمر بين الفرق',
+  },
+  {
+    question: 'وش أطرف سبب يخليك تغير اختيارك في آخر ثانية؟',
+    options: ['إحساس مفاجئ بدون سبب', 'سمعت صوت أو تعليق', 'قلت أجرب الثاني أحسن', 'لأن الرقم عجبني'],
+    answer: 'إحساس مفاجئ بدون سبب',
+    hint: 'تغيير الرأي في آخر لحظة',
+  },
+  {
+    question: 'لو صرت ضيف شرف في برنامج كوميدي، وش أول كلمة تقولها؟',
+    options: ['أهلاً بالضحك والوناسة', 'جهزوا نفسكم للمقالب', 'اليوم ما فيه إجابات مملة', 'بسم الله ونبدأ اللعب'],
+    answer: 'اليوم ما فيه إجابات مملة',
+    hint: 'عنوان الحلقة الكوميدية',
+  },
+  {
+    question: 'ليش لعبة «مقلب الكوميديا» رقم 33 مميزة في القائمة؟',
+    options: ['تجمع الضحك والسرعة والوناسة', 'تخلي الغلط يضحك بدل ما يزعل', 'تحرك جو البث فوراً', 'كل الأسباب صحيحة'],
+    answer: 'كل الأسباب صحيحة',
+    hint: 'ختام مسك بثلاثة وثلاثين لعبة',
+  },
+];
 
 const CURSED_BOX_QS: QuestionItem[] = [
   {
@@ -502,42 +715,63 @@ const GENERAL_BANK: QuestionItem[] = [
 ];
 
 const GAMES: GameItem[] = [
-  { id: 'g-1', title: 'عجلة الحظ', category: 'حظ وملكية', topic: 'cursed', badge: '1 / 32', code: 'AZ • FORTUNE', reward: '+100 نقطة', accent: '#eab308', glow: 'rgba(234,179,8,0.28)', description: 'اختيارات حظ ومفاجآت سريعة لجمهور البث.' },
-  { id: 'g-2', title: 'الصندوق الملعون', category: 'حظ وملكية', topic: 'cursed', badge: '2 / 32', code: 'CURSED • BOX', reward: '+150 نقطة', accent: '#8b5cf6', glow: 'rgba(139,92,246,0.32)', description: 'تحدي الصناديق والمفاجآت والرهانات بدون أسئلة دينية.' },
-  { id: 'g-3', title: 'أسرع إجابة', category: 'ثقافة', topic: 'general', badge: '3 / 32', code: 'FAST • LIVE', reward: '+100 نقطة', accent: '#3b82f6', glow: 'rgba(59,130,246,0.28)', description: 'سرعة بديهة وأسئلة ثقافية متنوعة للبث.' },
-  { id: 'g-4', title: 'أسئلة إسلامية', category: 'إسلاميات', topic: 'islamic', badge: '4 / 32', code: 'ISLAMIC • Q', reward: '+100 نقطة', accent: '#cbd5e1', glow: 'rgba(203,213,225,0.25)', description: 'أسئلة إسلامية متنوعة من القرآن والسيرة والصحابة.' },
-  { id: 'g-5', title: 'تحدي المشاهير', category: 'مشاهير', topic: 'celebs', badge: '5 / 32', code: 'STARS • LIVE', reward: '+100 نقطة', accent: '#8b5cf6', glow: 'rgba(139,92,246,0.28)', description: 'ألغاز وألقاب وأعمال أشهر النجوم والشخصيات.' },
-  { id: 'g-6', title: 'ألغاز ذكية', category: 'ألغاز', topic: 'riddles', badge: '6 / 32', code: 'RIDDLE • PRO', reward: '+100 نقطة', accent: '#3b82f6', glow: 'rgba(59,130,246,0.28)', description: 'ألغاز تفكير وذكاء تحرك الحماس في الجولة.' },
-  { id: 'g-7', title: 'تحدي الأرقام', category: 'أرقام', topic: 'numbers', badge: '7 / 32', code: 'NUMBERS • AZ', reward: '+100 نقطة', accent: '#eab308', glow: 'rgba(234,179,8,0.28)', description: 'مسائل حسابية ومتتابعات وسرعة أرقام.' },
-  { id: 'g-8', title: 'تحدي الاختيارات', category: 'ثقافة', topic: 'general', badge: '8 / 32', code: 'CHOICE • 4X', reward: '+100 نقطة', accent: '#cbd5e1', glow: 'rgba(203,213,225,0.25)', description: 'أربعة خيارات واضحة لاختبار سرعة الحسم.' },
-  { id: 'g-9', title: 'خمن الرقم', category: 'أرقام', topic: 'numbers', badge: '9 / 32', code: 'GUESS • NUM', reward: '+100 نقطة', accent: '#3b82f6', glow: 'rgba(59,130,246,0.28)', description: 'تحديات أرقام وتقديرات ذهنية سريعة.' },
-  { id: 'g-10', title: '4 فرق', category: 'حظ وملكية', topic: 'cursed', badge: '10 / 32', code: 'TEAMS • 4', reward: '+100 نقطة', accent: '#eab308', glow: 'rgba(234,179,8,0.28)', description: 'منافسة مفتوحة بين 4 فرق ببطاقات وحظ.' },
-  { id: 'g-11', title: 'فريقين', category: 'ثقافة', topic: 'general', badge: '11 / 32', code: 'TEAMS • 2', reward: '+100 نقطة', accent: '#3b82f6', glow: 'rgba(59,130,246,0.28)', description: 'مواجهة مباشرة بين فريقين في جولات متتالية.' },
-  { id: 'g-12', title: 'معلومات عامة', category: 'ثقافة', topic: 'general', badge: '12 / 32', code: 'GENERAL • Q', reward: '+100 نقطة', accent: '#cbd5e1', glow: 'rgba(203,213,225,0.25)', description: 'جغرافيا وعلوم وطبيعة وعواصم العالم.' },
-  { id: 'g-13', title: 'صح أو خطأ', category: 'ثقافة', topic: 'general', badge: '13 / 32', code: 'TRUE / FALSE', reward: '+100 نقطة', accent: '#8b5cf6', glow: 'rgba(139,92,246,0.28)', description: 'حسم سريع بين الخيارات بدقة وتركيز.' },
-  { id: 'g-14', title: 'من هو؟', category: 'مشاهير', topic: 'celebs', badge: '14 / 32', code: 'WHO IS IT', reward: '+100 نقطة', accent: '#eab308', glow: 'rgba(234,179,8,0.28)', description: 'تعرّف على الشخصية من خلال اللقب أو الإنجاز.' },
-  { id: 'g-15', title: 'فوازير سريعة', category: 'ألغاز', topic: 'riddles', badge: '15 / 32', code: 'FLASH • Q', reward: '+100 نقطة', accent: '#8b5cf6', glow: 'rgba(139,92,246,0.28)', description: 'فوازير خفيفة وسريعة لا تحتاج وقتاً طويلاً.' },
-  { id: 'g-16', title: 'سؤال وجواب', category: 'ثقافة', topic: 'general', badge: '16 / 32', code: 'Q & A • LIVE', reward: '+100 نقطة', accent: '#3b82f6', glow: 'rgba(59,130,246,0.28)', description: 'أسئلة تفاعلية مباشرة للجمهور والمشاركين.' },
-  { id: 'g-17', title: 'تحدي الكلمات', category: 'ألغاز', topic: 'riddles', badge: '17 / 32', code: 'WORDS • AZ', reward: '+100 نقطة', accent: '#cbd5e1', glow: 'rgba(203,213,225,0.25)', description: 'ألغاز لغوية وحروف وملاحظة دقيقة.' },
-  { id: 'g-18', title: 'المليون نقطة', category: 'حظ وملكية', topic: 'cursed', badge: '18 / 32', code: 'MILLION • PTS', reward: '+200 نقطة', accent: '#eab308', glow: 'rgba(234,179,8,0.32)', description: 'صناديق ومضاعفات ونقاط كبرى للمتصدرين.' },
-  { id: 'g-19', title: 'جولة الأبطال', category: 'أرقام', topic: 'numbers', badge: '19 / 32', code: 'CHAMPS • LIVE', reward: '+100 نقطة', accent: '#8b5cf6', glow: 'rgba(139,92,246,0.28)', description: 'تحديات أرقام وسرعة حساب للأبطال.' },
-  { id: 'g-20', title: 'تحدي العباقرة', category: 'ألغاز', topic: 'riddles', badge: '20 / 32', code: 'GENIUS • Q', reward: '+100 نقطة', accent: '#3b82f6', glow: 'rgba(59,130,246,0.28)', description: 'ألغاز أعمق لمحبي التحدي الذهني.' },
-  { id: 'g-21', title: 'أسرع تعليق', category: 'مشاهير', topic: 'celebs', badge: '21 / 32', code: 'CHAT • SPEED', reward: '+100 نقطة', accent: '#cbd5e1', glow: 'rgba(203,213,225,0.25)', description: 'أسئلة سريعة عن النجوم والرياضة والفن.' },
-  { id: 'g-22', title: 'أسئلة السيرة', category: 'إسلاميات', topic: 'islamic', badge: '22 / 32', code: 'SEERAH • Q', reward: '+100 نقطة', accent: '#eab308', glow: 'rgba(234,179,8,0.28)', description: 'محطات ومواقف من السيرة النبوية الشريفة.' },
-  { id: 'g-23', title: 'نجوم الشاشة', category: 'مشاهير', topic: 'celebs', badge: '23 / 32', code: 'SCREEN • VIP', reward: '+100 نقطة', accent: '#8b5cf6', glow: 'rgba(139,92,246,0.28)', description: 'ألقاب وبصمات أشهر نجوم الشاشة.' },
-  { id: 'g-24', title: 'شفرة الغموض', category: 'ألغاز', topic: 'riddles', badge: '24 / 32', code: 'CODE • MYSTERY', reward: '+100 نقطة', accent: '#3b82f6', glow: 'rgba(59,130,246,0.28)', description: 'فك الألغاز والرموز الذكية خطوة بخطوة.' },
-  { id: 'g-25', title: 'سباق الحساب', category: 'أرقام', topic: 'numbers', badge: '25 / 32', code: 'MATH • RACE', reward: '+100 نقطة', accent: '#eab308', glow: 'rgba(234,179,8,0.28)', description: 'سرعة ضرب وقسمة وجمع وطرح أمام الجمهور.' },
-  { id: 'g-26', title: 'الاختيار الذكي', category: 'ثقافة', topic: 'general', badge: '26 / 32', code: 'SMART • PICK', reward: '+100 نقطة', accent: '#cbd5e1', glow: 'rgba(203,213,225,0.25)', description: 'أسئلة متنوعة تحتاج تركيزاً قبل الاختيار.' },
-  { id: 'g-27', title: 'صندوق المفاجآت', category: 'حظ وملكية', topic: 'cursed', badge: '27 / 32', code: 'SURPRISE • BOX', reward: '+100 نقطة', accent: '#8b5cf6', glow: 'rgba(139,92,246,0.28)', description: 'مفاجآت الصناديق وتبديل الحظ في البث.' },
-  { id: 'g-28', title: 'ديربي الفرق', category: 'أرقام', topic: 'numbers', badge: '28 / 32', code: 'DERBY • TEAMS', reward: '+100 نقطة', accent: '#3b82f6', glow: 'rgba(59,130,246,0.28)', description: 'تحديات أرقام حماسية بين الفرق.' },
-  { id: 'g-29', title: 'عواصم وبلدان', category: 'ثقافة', topic: 'general', badge: '29 / 32', code: 'WORLD • MAPS', reward: '+100 نقطة', accent: '#eab308', glow: 'rgba(234,179,8,0.28)', description: 'اختبر معلوماتك في العواصم والمعالم العالمية.' },
-  { id: 'g-30', title: 'نبض التفاعل', category: 'مشاهير', topic: 'celebs', badge: '30 / 32', code: 'PULSE • LIVE', reward: '+100 نقطة', accent: '#cbd5e1', glow: 'rgba(203,213,225,0.25)', description: 'أسئلة سريعة وممتعة عن أبرز الشخصيات.' },
-  { id: 'g-31', title: 'معلومات دينية', category: 'إسلاميات', topic: 'islamic', badge: '31 / 32', code: 'DEEN • LIGHT', reward: '+100 نقطة', accent: '#8b5cf6', glow: 'rgba(139,92,246,0.28)', description: 'أسئلة دينية مفيدة في أجواء هادئة ومرتبة.' },
-  { id: 'g-32', title: 'ختام التحدي', category: 'حظ وملكية', topic: 'cursed', badge: '32 / 32', code: 'FINALE • AZ', reward: '+200 نقطة', accent: '#eab308', glow: 'rgba(234,179,8,0.32)', description: 'جولة الختام وصناديق الحسم الكبرى.' },
+  { id: 'g-1', title: 'عجلة الحظ', category: 'حظ وملكية', topic: 'cursed', badge: '1 / 33', code: 'AZ • FORTUNE', reward: '+100 نقطة', accent: '#eab308', glow: 'rgba(234,179,8,0.28)', description: 'اختيارات حظ ومفاجآت سريعة لجمهور البث.' },
+  { id: 'g-2', title: 'الصندوق الملعون', category: 'حظ وملكية', topic: 'cursed', badge: '2 / 33', code: 'CURSED • BOX', reward: '+150 نقطة', accent: '#8b5cf6', glow: 'rgba(139,92,246,0.32)', description: 'تحدي الصناديق والمفاجآت والرهانات بدون أسئلة دينية.' },
+  { id: 'g-3', title: 'أسرع إجابة', category: 'ثقافة', topic: 'general', badge: '3 / 33', code: 'FAST • LIVE', reward: '+100 نقطة', accent: '#3b82f6', glow: 'rgba(59,130,246,0.28)', description: 'سرعة بديهة وأسئلة ثقافية متنوعة للبث.' },
+  { id: 'g-4', title: 'أسئلة إسلامية', category: 'إسلاميات', topic: 'islamic', badge: '4 / 33', code: 'ISLAMIC • Q', reward: '+100 نقطة', accent: '#cbd5e1', glow: 'rgba(203,213,225,0.25)', description: 'أسئلة إسلامية متنوعة من القرآن والسيرة والصحابة.' },
+  { id: 'g-5', title: 'تحدي المشاهير', category: 'مشاهير', topic: 'celebs', badge: '5 / 33', code: 'STARS • LIVE', reward: '+100 نقطة', accent: '#8b5cf6', glow: 'rgba(139,92,246,0.28)', description: 'ألغاز وألقاب وأعمال أشهر النجوم والشخصيات.' },
+  { id: 'g-6', title: 'ألغاز ذكية', category: 'ألغاز', topic: 'riddles', badge: '6 / 33', code: 'RIDDLE • PRO', reward: '+100 نقطة', accent: '#3b82f6', glow: 'rgba(59,130,246,0.28)', description: 'ألغاز تفكير وذكاء تحرك الحماس في الجولة.' },
+  { id: 'g-7', title: 'تحدي الأرقام', category: 'أرقام', topic: 'numbers', badge: '7 / 33', code: 'NUMBERS • AZ', reward: '+100 نقطة', accent: '#eab308', glow: 'rgba(234,179,8,0.28)', description: 'مسائل حسابية ومتتابعات وسرعة أرقام.' },
+  { id: 'g-8', title: 'تحدي الاختيارات', category: 'ثقافة', topic: 'general', badge: '8 / 33', code: 'CHOICE • 4X', reward: '+100 نقطة', accent: '#cbd5e1', glow: 'rgba(203,213,225,0.25)', description: 'أربعة خيارات واضحة لاختبار سرعة الحسم.' },
+  { id: 'g-9', title: 'خمن الرقم', category: 'أرقام', topic: 'numbers', badge: '9 / 33', code: 'GUESS • NUM', reward: '+100 نقطة', accent: '#3b82f6', glow: 'rgba(59,130,246,0.28)', description: 'تحديات أرقام وتقديرات ذهنية سريعة.' },
+  { id: 'g-10', title: '4 فرق', category: 'حظ وملكية', topic: 'cursed', badge: '10 / 33', code: 'TEAMS • 4', reward: '+100 نقطة', accent: '#eab308', glow: 'rgba(234,179,8,0.28)', description: 'منافسة مفتوحة بين 4 فرق ببطاقات وحظ.' },
+  { id: 'g-11', title: 'فريقين', category: 'ثقافة', topic: 'general', badge: '11 / 33', code: 'TEAMS • 2', reward: '+100 نقطة', accent: '#3b82f6', glow: 'rgba(59,130,246,0.28)', description: 'مواجهة مباشرة بين فريقين في جولات متتالية.' },
+  { id: 'g-12', title: 'معلومات عامة', category: 'ثقافة', topic: 'general', badge: '12 / 33', code: 'GENERAL • Q', reward: '+100 نقطة', accent: '#cbd5e1', glow: 'rgba(203,213,225,0.25)', description: 'جغرافيا وعلوم وطبيعة وعواصم العالم.' },
+  { id: 'g-13', title: 'صح أو خطأ', category: 'ثقافة', topic: 'general', badge: '13 / 33', code: 'TRUE / FALSE', reward: '+100 نقطة', accent: '#8b5cf6', glow: 'rgba(139,92,246,0.28)', description: 'حسم سريع بين الخيارات بدقة وتركيز.' },
+  { id: 'g-14', title: 'من هو؟', category: 'مشاهير', topic: 'celebs', badge: '14 / 33', code: 'WHO IS IT', reward: '+100 نقطة', accent: '#eab308', glow: 'rgba(234,179,8,0.28)', description: 'تعرّف على الشخصية من خلال اللقب أو الإنجاز.' },
+  { id: 'g-15', title: 'فوازير سريعة', category: 'ألغاز', topic: 'riddles', badge: '15 / 33', code: 'FLASH • Q', reward: '+100 نقطة', accent: '#8b5cf6', glow: 'rgba(139,92,246,0.28)', description: 'فوازير خفيفة وسريعة لا تحتاج وقتاً طويلاً.' },
+  { id: 'g-16', title: 'سؤال وجواب', category: 'ثقافة', topic: 'general', badge: '16 / 33', code: 'Q & A • LIVE', reward: '+100 نقطة', accent: '#3b82f6', glow: 'rgba(59,130,246,0.28)', description: 'أسئلة تفاعلية مباشرة للجمهور والمشاركين.' },
+  { id: 'g-17', title: 'تحدي الكلمات', category: 'ألغاز', topic: 'riddles', badge: '17 / 33', code: 'WORDS • AZ', reward: '+100 نقطة', accent: '#cbd5e1', glow: 'rgba(203,213,225,0.25)', description: 'ألغاز لغوية وحروف وملاحظة دقيقة.' },
+  { id: 'g-18', title: 'المليون نقطة', category: 'حظ وملكية', topic: 'cursed', badge: '18 / 33', code: 'MILLION • PTS', reward: '+200 نقطة', accent: '#eab308', glow: 'rgba(234,179,8,0.32)', description: 'صناديق ومضاعفات ونقاط كبرى للمتصدرين.' },
+  { id: 'g-19', title: 'جولة الأبطال', category: 'أرقام', topic: 'numbers', badge: '19 / 33', code: 'CHAMPS • LIVE', reward: '+100 نقطة', accent: '#8b5cf6', glow: 'rgba(139,92,246,0.28)', description: 'تحديات أرقام وسرعة حساب للأبطال.' },
+  { id: 'g-20', title: 'تحدي العباقرة', category: 'ألغاز', topic: 'riddles', badge: '20 / 33', code: 'GENIUS • Q', reward: '+100 نقطة', accent: '#3b82f6', glow: 'rgba(59,130,246,0.28)', description: 'ألغاز أعمق لمحبي التحدي الذهني.' },
+  { id: 'g-21', title: 'أسرع تعليق', category: 'مشاهير', topic: 'celebs', badge: '21 / 33', code: 'CHAT • SPEED', reward: '+100 نقطة', accent: '#cbd5e1', glow: 'rgba(203,213,225,0.25)', description: 'أسئلة سريعة عن النجوم والرياضة والفن.' },
+  { id: 'g-22', title: 'أسئلة السيرة', category: 'إسلاميات', topic: 'islamic', badge: '22 / 33', code: 'SEERAH • Q', reward: '+100 نقطة', accent: '#eab308', glow: 'rgba(234,179,8,0.28)', description: 'محطات ومواقف من السيرة النبوية الشريفة.' },
+  { id: 'g-23', title: 'نجوم الشاشة', category: 'مشاهير', topic: 'celebs', badge: '23 / 33', code: 'SCREEN • VIP', reward: '+100 نقطة', accent: '#8b5cf6', glow: 'rgba(139,92,246,0.28)', description: 'ألقاب وبصمات أشهر نجوم الشاشة.' },
+  { id: 'g-24', title: 'شفرة الغموض', category: 'ألغاز', topic: 'riddles', badge: '24 / 33', code: 'CODE • MYSTERY', reward: '+100 نقطة', accent: '#3b82f6', glow: 'rgba(59,130,246,0.28)', description: 'فك الألغاز والرموز الذكية خطوة بخطوة.' },
+  { id: 'g-25', title: 'سباق الحساب', category: 'أرقام', topic: 'numbers', badge: '25 / 33', code: 'MATH • RACE', reward: '+100 نقطة', accent: '#eab308', glow: 'rgba(234,179,8,0.28)', description: 'سرعة ضرب وقسمة وجمع وطرح أمام الجمهور.' },
+  { id: 'g-26', title: 'الاختيار الذكي', category: 'ثقافة', topic: 'general', badge: '26 / 33', code: 'SMART • PICK', reward: '+100 نقطة', accent: '#cbd5e1', glow: 'rgba(203,213,225,0.25)', description: 'أسئلة متنوعة تحتاج تركيزاً قبل الاختيار.' },
+  { id: 'g-27', title: 'صندوق المفاجآت', category: 'حظ وملكية', topic: 'cursed', badge: '27 / 33', code: 'SURPRISE • BOX', reward: '+100 نقطة', accent: '#8b5cf6', glow: 'rgba(139,92,246,0.28)', description: 'مفاجآت الصناديق وتبديل الحظ في البث.' },
+  { id: 'g-28', title: 'ديربي الفرق', category: 'أرقام', topic: 'numbers', badge: '28 / 33', code: 'DERBY • TEAMS', reward: '+100 نقطة', accent: '#3b82f6', glow: 'rgba(59,130,246,0.28)', description: 'تحديات أرقام حماسية بين الفرق.' },
+  { id: 'g-29', title: 'عواصم وبلدان', category: 'ثقافة', topic: 'general', badge: '29 / 33', code: 'WORLD • MAPS', reward: '+100 نقطة', accent: '#eab308', glow: 'rgba(234,179,8,0.28)', description: 'اختبر معلوماتك في العواصم والمعالم العالمية.' },
+  { id: 'g-30', title: 'نبض التفاعل', category: 'مشاهير', topic: 'celebs', badge: '30 / 33', code: 'PULSE • LIVE', reward: '+100 نقطة', accent: '#cbd5e1', glow: 'rgba(203,213,225,0.25)', description: 'أسئلة سريعة وممتعة عن أبرز الشخصيات.' },
+  { id: 'g-31', title: 'معلومات دينية', category: 'إسلاميات', topic: 'islamic', badge: '31 / 33', code: 'DEEN • LIGHT', reward: '+100 نقطة', accent: '#8b5cf6', glow: 'rgba(139,92,246,0.28)', description: 'أسئلة دينية مفيدة في أجواء هادئة ومرتبة.' },
+  { id: 'g-32', title: 'ختام التحدي', category: 'حظ وملكية', topic: 'cursed', badge: '32 / 33', code: 'FINALE • AZ', reward: '+200 نقطة', accent: '#eab308', glow: 'rgba(234,179,8,0.32)', description: 'جولة الختام وصناديق الحسم الكبرى.' },
+  {
+    id: 'g-33',
+    title: 'مقلب الكوميديا',
+    category: 'كوميديا',
+    topic: 'comedy',
+    badge: '33 / 33',
+    code: 'COMEDY • PRANK',
+    reward: '+150 نقطة',
+    accent: '#eab308',
+    glow: 'rgba(234,179,8,0.34)',
+    description: '35 سؤالاً كوميدياً ومواقف مضحكة إذا جاوب الواحد غلط أو استعجل.',
+  },
+];
+
+const FUN_CARDS = [
+  'بطاقة ضحك: الإجابة الغلط تكسب تصفيق +25 نقطة معنوية',
+  'بطاقة سرعة: أول من يجاوب صح يأخذ +100 نقطة إضافية',
+  'بطاقة مقلب: لو جاوبت غلط لازم تبرر بثقة لمدة 5 ثوانٍ',
+  'بطاقة ذهبية: مضاعفة نقاط الجولة القادمة للفرق',
 ];
 
 function getBankForTopic(topic: TopicKey): QuestionItem[] {
   switch (topic) {
+    case 'comedy':
+      return COMEDY_BANK;
     case 'cursed':
       return CURSED_BOX_QS;
     case 'islamic':
@@ -560,11 +794,11 @@ const INITIAL_TEAMS = ['الفريق الفضي', 'الفريق البنفسجي
 export default function HomePage() {
   const [config, setConfig] = useState<BrandConfig>(DEFAULT_CONFIG);
   const [stage, setStage] = useState<Stage>('welcome');
-  const [selectedGameId, setSelectedGameId] = useState<string>('g-2');
+  const [selectedGameId, setSelectedGameId] = useState<string>('g-33');
   const [categoryFilter, setCategoryFilter] = useState<string>('الكل');
   const [topBarOpen, setTopBarOpen] = useState<boolean>(false);
 
-  const [teamMode, setTeamMode] = useState<TeamMode>('two');
+  const [teamMode, setTeamMode] = useState<TeamMode>('solo');
   const [teamNames, setTeamNames] = useState<string[]>(INITIAL_TEAMS);
   const [scores, setScores] = useState<number[]>([0, 0, 0, 0]);
   const [soloScore, setSoloScore] = useState<number>(0);
@@ -573,6 +807,12 @@ export default function HomePage() {
   const [pickedOption, setPickedOption] = useState<string | null>(null);
   const [showAnswer, setShowAnswer] = useState<boolean>(false);
   const [showHint, setShowHint] = useState<boolean>(false);
+
+  const [secondsLeft, setSecondsLeft] = useState<number>(30);
+  const [timerRunning, setTimerRunning] = useState<boolean>(false);
+  const [hypeCount, setHypeCount] = useState<number>(0);
+  const [lastReaction, setLastReaction] = useState<string>('جاهز لتفاعل البث');
+  const [activeCardText, setActiveCardText] = useState<string>(FUN_CARDS[0]);
 
   const [customQ, setCustomQ] = useState<string>('');
   const [customOpts, setCustomOpts] = useState<string>('خيار 1, خيار 2, خيار 3, خيار 4');
@@ -605,8 +845,23 @@ export default function HomePage() {
     }
   }, [config, teamNames, scores, soloScore]);
 
+  useEffect(() => {
+    if (!timerRunning) return;
+    const interval = window.setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setTimerRunning(false);
+          setLastReaction('انتهى وقت الجولة!');
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [timerRunning]);
+
   const activeGame = useMemo(
-    () => GAMES.find((g) => g.id === selectedGameId) || GAMES[1],
+    () => GAMES.find((g) => g.id === selectedGameId) || GAMES[GAMES.length - 1],
     [selectedGameId]
   );
 
@@ -637,7 +892,20 @@ export default function HomePage() {
     setPickedOption(null);
     setShowAnswer(false);
     setShowHint(false);
+    setSecondsLeft(30);
+    setTimerRunning(false);
     setStage('play');
+  };
+
+  const triggerReaction = (label: string) => {
+    setHypeCount((c) => c + 1);
+    setLastReaction(label);
+  };
+
+  const drawFunCard = () => {
+    const next = FUN_CARDS[Math.floor(Math.random() * FUN_CARDS.length)];
+    setActiveCardText(next);
+    setLastReaction('تم سحب بطاقة تفاعلية جديدة');
   };
 
   const addScore = (index: number, delta: number) => {
@@ -752,7 +1020,7 @@ export default function HomePage() {
         }}
         className="sticky top-0 z-30 w-full border-b backdrop-blur-md"
       >
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div className="flex w-full flex-wrap items-center justify-between gap-3 px-4 sm:px-8 py-3">
           <button
             type="button"
             onClick={() => setStage('welcome')}
@@ -792,13 +1060,20 @@ export default function HomePage() {
               }}
               className="rounded-xl px-4 py-2 text-sm font-black text-white shadow hover:opacity-95"
             >
-              الألعاب (32)
+              الألعاب (33)
+            </button>
+            <button
+              type="button"
+              onClick={() => enterGame('g-33')}
+              style={{ borderColor: config.goldColor, color: config.goldColor }}
+              className="rounded-xl border bg-slate-900/90 px-4 py-2 text-sm font-black hover:bg-slate-800"
+            >
+              مقلب الكوميديا (33)
             </button>
             <button
               type="button"
               onClick={() => setTopBarOpen((o) => !o)}
-              style={{ borderColor: config.goldColor, color: config.goldColor }}
-              className="rounded-xl border bg-slate-900/90 px-4 py-2 text-sm font-black hover:bg-slate-800"
+              className="rounded-xl border border-slate-600 bg-slate-900 px-4 py-2 text-sm font-black text-slate-200 hover:bg-slate-800"
             >
               تحكم علوي ⚙
             </button>
@@ -808,9 +1083,9 @@ export default function HomePage() {
         {topBarOpen && (
           <div
             style={{ backgroundColor: '#0c101d', borderColor: `${config.silverColor}44` }}
-            className="border-t px-4 py-4"
+            className="border-t px-4 sm:px-8 py-4"
           >
-            <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-4 text-right text-sm md:grid-cols-4">
+            <div className="grid w-full grid-cols-1 gap-4 text-right text-sm md:grid-cols-4">
               <div>
                 <label className="mb-1 block font-bold text-slate-300">عنوان الترحيب</label>
                 <input
@@ -826,8 +1101,8 @@ export default function HomePage() {
                 </label>
                 <input
                   type="range"
-                  min={1}
-                  max={1.4}
+                  min={0.95}
+                  max={1.35}
                   step={0.05}
                   value={config.fontScale}
                   onChange={(e) => setConfig({ ...config, fontScale: parseFloat(e.target.value) })}
@@ -877,16 +1152,16 @@ export default function HomePage() {
         )}
       </header>
 
-      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-4 py-8">
+      <main className="relative z-10 flex w-full flex-1 flex-col px-4 sm:px-8 py-6">
         {stage === 'welcome' && (
-          <section className="flex w-full flex-col items-center justify-center text-center">
+          <section className="flex w-full flex-1 flex-col items-center justify-center text-center">
             <div
               style={{
                 backgroundColor: `${config.panelColor}f5`,
                 borderColor: `${config.silverColor}55`,
                 boxShadow: `0 20px 60px rgba(0,0,0,0.55), 0 0 36px ${config.purpleColor}29`,
               }}
-              className="mx-auto w-full max-w-3xl rounded-[2.25rem] border-2 p-8 sm:p-11"
+              className="w-full max-w-4xl rounded-[2.25rem] border-2 p-8 sm:p-11"
             >
               <div
                 style={{
@@ -923,7 +1198,7 @@ export default function HomePage() {
                 {config.welcomeTitle}
               </h1>
 
-              <p className="mx-auto mb-8 max-w-2xl text-lg sm:text-xl font-semibold leading-relaxed text-slate-300">
+              <p className="mx-auto mb-8 max-w-3xl text-lg sm:text-xl font-semibold leading-relaxed text-slate-300">
                 {config.welcomeBody}
               </p>
 
@@ -941,14 +1216,14 @@ export default function HomePage() {
 
                 <button
                   type="button"
-                  onClick={() => enterGame('g-2')}
+                  onClick={() => enterGame('g-33')}
                   style={{
                     borderColor: config.goldColor,
                     color: config.goldColor,
                   }}
                   className="rounded-2xl border-2 bg-slate-900/90 px-7 py-4 text-lg font-black hover:bg-slate-800"
                 >
-                  دخول الصندوق الملعون
+                  تشغيل مقلب الكوميديا (33)
                 </button>
               </div>
             </div>
@@ -969,7 +1244,7 @@ export default function HomePage() {
                   <span className="chrome-text">{config.platinumBannerText}</span>
                 </div>
                 <h1 className="text-2xl sm:text-4xl font-black text-white">
-                  قاعة الألعاب التفاعلية (32 لعبة)
+                  قاعة الألعاب التفاعلية (33 لعبة)
                 </h1>
                 <p className="mt-1 text-base font-medium text-slate-300">{config.subtitle}</p>
               </div>
@@ -1059,39 +1334,38 @@ export default function HomePage() {
         )}
 
         {stage === 'play' && (
-          <section className="mx-auto w-full max-w-5xl space-y-6 text-right">
+          <section className="w-full space-y-5 text-right">
+            {/* شريط علوي كامل العرض للعبة */}
             <div
               style={{
                 backgroundColor: `${config.panelColor}f8`,
                 borderColor: `${activeGame.accent}bb`,
                 boxShadow: `0 14px 36px ${activeGame.glow}`,
               }}
-              className="flex w-full flex-wrap items-center justify-between gap-4 rounded-3xl border-2 p-5 sm:p-6"
+              className="flex w-full flex-wrap items-center justify-between gap-4 rounded-3xl border-2 p-5"
             >
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    style={{
-                      backgroundColor: `${activeGame.accent}26`,
-                      color: activeGame.accent,
-                    }}
-                    className="rounded-xl px-3 py-1 text-xs sm:text-sm font-black"
-                  >
-                    {activeGame.badge} • {activeGame.category}
-                  </span>
-                  <span
-                    style={{ color: config.goldColor }}
-                    className="rounded-xl border border-yellow-500/30 bg-yellow-500/10 px-3 py-1 text-xs sm:text-sm font-black"
-                  >
-                    {activeGame.reward}
-                  </span>
-                  <span className="rounded-xl bg-slate-800 px-3 py-1 text-xs sm:text-sm font-bold text-slate-200">
-                    سؤال {(qIndex % questionsList.length) + 1} من {questionsList.length}
-                  </span>
-                </div>
-                <h1 className="mt-2 text-3xl sm:text-4xl font-black text-white">
+              <div className="flex flex-wrap items-center gap-3">
+                <span
+                  style={{
+                    backgroundColor: `${activeGame.accent}26`,
+                    color: activeGame.accent,
+                  }}
+                  className="rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-black"
+                >
+                  {activeGame.badge} • {activeGame.category}
+                </span>
+                <h1 className="text-2xl sm:text-4xl font-black text-white">
                   {activeGame.title}
                 </h1>
+                <span
+                  style={{ color: config.goldColor }}
+                  className="rounded-xl border border-yellow-500/30 bg-yellow-500/10 px-3.5 py-1.5 text-xs sm:text-sm font-black"
+                >
+                  {activeGame.reward}
+                </span>
+                <span className="rounded-xl bg-slate-800 px-3.5 py-1.5 text-xs sm:text-sm font-bold text-slate-200">
+                  سؤال {(qIndex % questionsList.length) + 1} من {questionsList.length}
+                </span>
               </div>
 
               <button
@@ -1103,16 +1377,102 @@ export default function HomePage() {
               </button>
             </div>
 
+            {/* منطقة التفاعل الحي داخل اللعبة (مؤقت + ردود فعل + بطاقة مقلب/حظ) */}
+            <div
+              style={{
+                backgroundColor: config.panelColor,
+                borderColor: `${config.purpleColor}77`,
+              }}
+              className="grid w-full grid-cols-1 gap-4 rounded-3xl border-2 p-5 lg:grid-cols-12"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-700/80 bg-slate-900/80 p-4 lg:col-span-5">
+                <div>
+                  <div className="text-xs font-bold text-slate-400">مؤقت الجولة المباشر</div>
+                  <div
+                    style={{ color: secondsLeft <= 7 ? '#f43f5e' : config.goldColor }}
+                    className="text-3xl font-black"
+                  >
+                    {secondsLeft} ثانية
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setTimerRunning((r) => !r)}
+                    style={{
+                      background: `linear-gradient(135deg, ${config.blueColor}, ${config.purpleColor})`,
+                    }}
+                    className="rounded-xl px-4 py-2 text-sm font-black text-white"
+                  >
+                    {timerRunning ? 'إيقاف' : 'بدء المؤقت'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTimerRunning(false);
+                      setSecondsLeft(30);
+                    }}
+                    className="rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-2 text-sm font-bold text-slate-200"
+                  >
+                    30ث
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-col justify-between gap-2 rounded-2xl border border-slate-700/80 bg-slate-900/80 p-4 lg:col-span-4">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-300">
+                  <span>{lastReaction}</span>
+                  <span style={{ color: config.silverColor }}>تفاعل: {hypeCount}</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => triggerReaction('ضحكة ومقلب في البث 😂')}
+                    className="flex-1 rounded-xl border border-yellow-500/40 bg-yellow-500/15 py-2 text-xs sm:text-sm font-black text-yellow-200 hover:bg-yellow-500/25"
+                  >
+                    😂 ضحك ومقلب
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => triggerReaction('تصفيق وحماس الجمهور 👏')}
+                    className="flex-1 rounded-xl border border-blue-500/40 bg-blue-500/15 py-2 text-xs sm:text-sm font-black text-sky-200 hover:bg-blue-500/25"
+                  >
+                    👏 حماس
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => triggerReaction('صدمة الإجابة 🔥')}
+                    className="flex-1 rounded-xl border border-purple-500/40 bg-purple-500/15 py-2 text-xs sm:text-sm font-black text-purple-200 hover:bg-purple-500/25"
+                  >
+                    🔥 صدمة
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-col justify-between gap-2 rounded-2xl border border-slate-700/80 bg-slate-900/80 p-4 lg:col-span-3">
+                <div className="text-xs sm:text-sm font-bold text-slate-200">{activeCardText}</div>
+                <button
+                  type="button"
+                  onClick={drawFunCard}
+                  style={{ backgroundColor: config.silverColor }}
+                  className="rounded-xl px-4 py-2 text-xs sm:text-sm font-black text-slate-950 hover:opacity-95"
+                >
+                  سحب بطاقة تفاعلية 🃏
+                </button>
+              </div>
+            </div>
+
+            {/* شريط النقاط والفرق */}
             <div
               style={{
                 backgroundColor: config.panelColor,
                 borderColor: `${config.grayColor}66`,
               }}
-              className="w-full rounded-3xl border-2 p-5 sm:p-6"
+              className="w-full rounded-3xl border-2 p-5"
             >
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-base sm:text-lg font-black text-slate-200">الفرق:</span>
+                  <span className="text-base font-black text-slate-200">النظام:</span>
                   <button
                     type="button"
                     onClick={() => setTeamMode('solo')}
@@ -1168,24 +1528,24 @@ export default function HomePage() {
               </div>
 
               {teamMode === 'solo' ? (
-                <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-700 bg-slate-900/80 p-4">
-                  <div>
-                    <div className="text-xs font-bold text-slate-400">نقاط اللاعب الفردي</div>
-                    <div className="text-3xl font-black text-white">{soloScore} نقطة</div>
+                <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-700 bg-slate-900/80 px-5 py-3.5">
+                  <div className="flex items-center gap-4">
+                    <span className="text-sm font-bold text-slate-400">رصيد النقاط:</span>
+                    <span className="text-3xl font-black text-white">{soloScore} نقطة</span>
                   </div>
                   <div className="flex gap-2">
                     <button
                       type="button"
                       onClick={() => addScore(0, 100)}
                       style={{ backgroundColor: config.goldColor }}
-                      className="rounded-xl px-5 py-2.5 text-sm font-black text-slate-950 hover:opacity-95"
+                      className="rounded-xl px-5 py-2 text-sm font-black text-slate-950 hover:opacity-95"
                     >
                       +100 نقطة
                     </button>
                     <button
                       type="button"
                       onClick={() => addScore(0, -50)}
-                      className="rounded-xl border border-rose-500/40 bg-rose-500/20 px-4 py-2.5 text-sm font-bold text-rose-200"
+                      className="rounded-xl border border-rose-500/40 bg-rose-500/20 px-4 py-2 text-sm font-bold text-rose-200"
                     >
                       -50
                     </button>
@@ -1238,6 +1598,7 @@ export default function HomePage() {
               )}
             </div>
 
+            {/* بطاقة السؤال الرئيسية كاملة العرض */}
             <div
               style={{
                 backgroundColor: config.panelColor,
@@ -1246,9 +1607,9 @@ export default function HomePage() {
               className="w-full rounded-3xl border-2 p-6 sm:p-8"
             >
               <div className="mb-2 text-xs sm:text-sm font-black text-slate-400">
-                سؤال {activeGame.category}
+                {activeGame.title} • {activeGame.category}
               </div>
-              <h2 className="mb-6 text-2xl sm:text-3xl font-black leading-snug text-white">
+              <h2 className="mb-6 text-2xl sm:text-4xl font-black leading-snug text-white">
                 {currentQ.question}
               </h2>
 
@@ -1264,7 +1625,7 @@ export default function HomePage() {
                 </div>
               )}
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {currentQ.options.map((opt, idx) => {
                   const chosen = pickedOption === opt;
                   const right = opt === currentQ.answer;
@@ -1386,6 +1747,7 @@ export default function HomePage() {
               </div>
             </div>
 
+            {/* إضافة سؤال سريع */}
             <form
               onSubmit={handleAddQuestion}
               style={{
