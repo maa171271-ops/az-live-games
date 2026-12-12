@@ -5,7 +5,23 @@ import React, { useEffect, useMemo, useState } from 'react';
 type WelcomeStep = 'intro' | 'welcome';
 type Stage = 'welcome' | 'games' | 'play';
 type TeamMode = 'solo' | 'two' | 'four';
-type TopicKey = 'cursed' | 'islamic' | 'celebs' | 'riddles' | 'numbers' | 'general';
+type TopicKey =
+  | 'cursed'
+  | 'islamic'
+  | 'celebs'
+  | 'riddles'
+  | 'numbers'
+  | 'general'
+  | 'flags';
+
+interface FlagVisual {
+  code: string;
+  country: string;
+  topColor: string;
+  midColor: string;
+  botColor: string;
+  accentLabel: string;
+}
 
 interface QuestionItem {
   id: string;
@@ -13,6 +29,7 @@ interface QuestionItem {
   options: string[];
   answer: string;
   hint?: string;
+  flagVisual?: FlagVisual;
 }
 
 interface GameItem {
@@ -48,8 +65,8 @@ interface BrandConfig {
   canvasColor: string;
 }
 
-const STORAGE_KEY = 'az_gamingz_v17_100q_per_game_nodupe';
-const QUESTIONS_PER_GAME = 100;
+const STORAGE_KEY = 'az_gamingz_v18_33games_flags_math_nodupe';
+const TARGET_QUESTIONS_PER_GAME = 100;
 const MAX_WHEEL_NAMES = 50;
 
 const COLOR_THEMES: ColorTheme[] = [
@@ -120,6 +137,51 @@ const WHEEL_SLICE_COLORS = [
 
 type RawQuestion = Omit<QuestionItem, 'id'>;
 
+const FLAGS_CATALOG: FlagVisual[] = [
+  { code: 'SA', country: 'السعودية', topColor: '#15803d', midColor: '#166534', botColor: '#14532d', accentLabel: 'راية خضراء وشهادة التوحيد' },
+  { code: 'AE', country: 'الإمارات', topColor: '#16a34a', midColor: '#ffffff', botColor: '#0f172a', accentLabel: 'ألوان العلم الإماراتي' },
+  { code: 'QA', country: 'قطر', topColor: '#881337', midColor: '#881337', botColor: '#ffffff', accentLabel: 'عنابي مسنن وأبيض' },
+  { code: 'KW', country: 'الكويت', topColor: '#16a34a', midColor: '#ffffff', botColor: '#dc2626', accentLabel: 'أخضر وأبيض وأحمر وأسود' },
+  { code: 'EG', country: 'مصر', topColor: '#dc2626', midColor: '#ffffff', botColor: '#0f172a', accentLabel: 'أحمر وأبيض وأسود ونسر ذهبي' },
+  { code: 'JO', country: 'الأردن', topColor: '#0f172a', midColor: '#ffffff', botColor: '#16a34a', accentLabel: 'أسود وأبيض وأخضر ومثلث أحمر' },
+  { code: 'MA', country: 'المغرب', topColor: '#dc2626', midColor: '#b91c1c', botColor: '#991b1b', accentLabel: 'أحمر ونجمة خماسية خضراء' },
+  { code: 'TR', country: 'تركيا', topColor: '#dc2626', midColor: '#dc2626', botColor: '#b91c1c', accentLabel: 'هلال ونجمة بيضاء على أحمر' },
+  { code: 'JP', country: 'اليابان', topColor: '#ffffff', midColor: '#ffffff', botColor: '#ffffff', accentLabel: 'قرص أحمر في المنتصف' },
+  { code: 'BR', country: 'البرازيل', topColor: '#16a34a', midColor: '#facc15', botColor: '#1d4ed8', accentLabel: 'أخضر ومعين أصفر ودائرة زرقاء' },
+  { code: 'FR', country: 'فرنسا', topColor: '#1d4ed8', midColor: '#ffffff', botColor: '#dc2626', accentLabel: 'أزرق وأبيض وأحمر' },
+  { code: 'DE', country: 'ألمانيا', topColor: '#0f172a', midColor: '#dc2626', botColor: '#facc15', accentLabel: 'أسود وأحمر وذهبي' },
+  { code: 'IT', country: 'إيطاليا', topColor: '#16a34a', midColor: '#ffffff', botColor: '#dc2626', accentLabel: 'أخضر وأبيض وأحمر' },
+  { code: 'ES', country: 'إسبانيا', topColor: '#dc2626', midColor: '#facc15', botColor: '#dc2626', accentLabel: 'أحمر وأصفر وشعار ملكي' },
+  { code: 'GB', country: 'بريطانيا', topColor: '#1e3a8a', midColor: '#dc2626', botColor: '#1e3a8a', accentLabel: 'تقاطع أزرق وأحمر وأبيض' },
+  { code: 'CA', country: 'كندا', topColor: '#dc2626', midColor: '#ffffff', botColor: '#dc2626', accentLabel: 'أحمر وأبيض وورقة القيقب' },
+  { code: 'KR', country: 'كوريا الجنوبية', topColor: '#ffffff', midColor: '#ffffff', botColor: '#ffffff', accentLabel: 'رمز الين واليانغ الأحمر والأزرق' },
+  { code: 'AR', country: 'الأرجنتين', topColor: '#38bdf8', midColor: '#ffffff', botColor: '#38bdf8', accentLabel: 'أزرق سماوي وأبيض وشمس ذهبية' },
+];
+
+function buildFlagQuestions(): RawQuestion[] {
+  const list: RawQuestion[] = [];
+  for (let i = 0; i < FLAGS_CATALOG.length; i++) {
+    const f = FLAGS_CATALOG[i];
+    const distractors = FLAGS_CATALOG.filter((_, idx) => idx !== i);
+    const opts = [
+      f.country,
+      distractors[(i * 3) % distractors.length].country,
+      distractors[(i * 5 + 2) % distractors.length].country,
+      distractors[(i * 7 + 4) % distractors.length].country,
+    ];
+    list.push({
+      question: `علم أي دولة يظهر أمامك الآن؟`,
+      options: opts,
+      answer: f.country,
+      hint: f.accentLabel,
+      flagVisual: f,
+    });
+  }
+  return list;
+}
+
+const FLAGS_BANK: RawQuestion[] = buildFlagQuestions();
+
 const CURSED_BOX_QS: RawQuestion[] = [
   {
     question: 'أمامك 3 صناديق: صندوق ذهبي (+150)، صندوق فضي (+100)، وصندوق غامض (خصم -50). أي صندوق تختار في الجولة الأولى؟',
@@ -156,6 +218,30 @@ const CURSED_BOX_QS: RawQuestion[] = [
     options: ['200 نقطة', '150 نقطة', '250 نقطة', '300 نقطة'],
     answer: '200 نقطة',
     hint: 'المضاعفة تعني الضرب في 2',
+  },
+  {
+    question: 'صندوق عليه قفل مزدوج ومفتاح واحد فقط متاح، كيف تتصرف بحكمة؟',
+    options: ['أختبر القفل الأول أولاً', 'أكسر الصندوق بقوة', 'أتركه للفريق المنافس', 'أبدله بصندوق فارغ'],
+    answer: 'أختبر القفل الأول أولاً',
+    hint: 'الخطوات المنظمة تحفظ النقاط',
+  },
+  {
+    question: 'صندوق يظهر داخله رقم 300 ومؤشر خطر 20%، ما القرار الأفضل عند التقدم بفارق مريح؟',
+    options: ['فتح الصندوق بحذر', 'الانسحاب من الجولة', 'مضاعفة الخطر بلا سبب', 'تغيير الفريق'],
+    answer: 'فتح الصندوق بحذر',
+    hint: 'احتمال النجاح أعلى بكثير من الخطر',
+  },
+  {
+    question: 'ما معنى «بطاقة الحماية» في تحدي الصناديق؟',
+    options: ['تمنع خصم النقاط في محاولة واحدة', 'تزيد النقاط ألف ضعف', 'تنهي اللعبة فوراً', 'تحذف جميع الخيارات'],
+    answer: 'تمنع خصم النقاط في محاولة واحدة',
+    hint: 'وظيفتها حماية رصيد الفريق',
+  },
+  {
+    question: 'إذا كان الصندوق الأول يحتوي على 75 نقطة والثاني على 125 نقطة، فما مجموعهما؟',
+    options: ['200 نقطة', '190 نقطة', '210 نقطة', '180 نقطة'],
+    answer: '200 نقطة',
+    hint: '75 + 125 = 200',
   },
 ];
 
@@ -196,6 +282,30 @@ const ISLAMIC_BANK: RawQuestion[] = [
     answer: 'سورة يس',
     hint: 'تبدأ بحرفي ياء وسين',
   },
+  {
+    question: 'ما هي أول سورة في المصحف الشريف؟',
+    options: ['سورة الفاتحة', 'سورة البقرة', 'سورة الناس', 'سورة العلق'],
+    answer: 'سورة الفاتحة',
+    hint: 'تُسمى السبع المثاني',
+  },
+  {
+    question: 'كم عدد الصلوات المفروضة في اليوم والليلة؟',
+    options: ['5 صلوات', '3 صلوات', '6 صلوات', '4 صلوات'],
+    answer: '5 صلوات',
+    hint: 'الفجر والظهر والعصر والمغرب والعشاء',
+  },
+  {
+    question: 'ما اسم الغار الذي كان النبي ﷺ يتعبد فيه قبل البعثة؟',
+    options: ['غار حراء', 'غار ثور', 'غار أحد', 'غار بدر'],
+    answer: 'غار حراء',
+    hint: 'يقع في جبل النور بمكة المكرمة',
+  },
+  {
+    question: 'من هو أول الخلفاء الراشدين؟',
+    options: ['أبو بكر الصديق', 'عمر بن الخطاب', 'عثمان بن عفان', 'علي بن أبي طالب'],
+    answer: 'أبو بكر الصديق',
+    hint: 'صاحب النبي ﷺ في الهجرة',
+  },
 ];
 
 const CELEBS_BANK: RawQuestion[] = [
@@ -234,6 +344,30 @@ const CELEBS_BANK: RawQuestion[] = [
     options: ['الظاهرة', 'الجوهرة السوداء', 'الملك', 'الرسام'],
     answer: 'الظاهرة',
     hint: 'تألق مع منتخب البرازيل وكبرى الأندية الأوروبية',
+  },
+  {
+    question: 'من هو اللاعب البرازيلي الملقب بـ «الجوهرة السوداء»؟',
+    options: ['بيليه', 'نيمار', 'رونالدينيو', 'كاكا'],
+    answer: 'بيليه',
+    hint: 'توج بكأس العالم ثلاث مرات مع البرازيل',
+  },
+  {
+    question: 'ما هو اللقب الشهير للأسطورة الألمانية فرانز بيكنباور؟',
+    options: ['القيصر', 'العنكبوت', 'الذئب', 'الساحر'],
+    answer: 'القيصر',
+    hint: 'من أشهر المدافعين في تاريخ كرة القدم',
+  },
+  {
+    question: 'من هو الفنان المصري الملقب بـ «الفتى الأسمر»؟',
+    options: ['أحمد زكي', 'رشدي أباظة', 'فريد شوقي', 'محمود ياسين'],
+    answer: 'أحمد زكي',
+    hint: 'قدم أدواراً سينمائية خالدة ومتنوعة',
+  },
+  {
+    question: 'من هو الممثل المصري الملقب بـ «وحش الشاشة»؟',
+    options: ['فريد شوقي', 'حسين فهمي', 'نور الشريف', 'عادل أدهم'],
+    answer: 'فريد شوقي',
+    hint: 'اشتهر بأفلام الأكشن والدراما القوية',
   },
 ];
 
@@ -274,6 +408,30 @@ const RIDDLES_BANK: RawQuestion[] = [
     answer: 'الزجاجة',
     hint: 'نضع فيها السوائل أو الماء',
   },
+  {
+    question: 'ما هو الشيء الذي له عين ولا يرى؟',
+    options: ['الإبرة', 'الساعة', 'المرآة', 'النافذة'],
+    answer: 'الإبرة',
+    hint: 'تُستخدم في الخياطة',
+  },
+  {
+    question: 'ما هو الشيء الذي يبدأ بحرف الميم وينتهي بحرف الميم وهو في السماء؟',
+    options: ['نجم', 'قمر', 'غيم', 'برق'],
+    answer: 'قمر',
+    hint: 'يضيء في الليل',
+  },
+  {
+    question: 'شيء كلما أخذت منه كبر، فما هو؟',
+    options: ['الحفرة', 'البالون', 'النار', 'الجبل'],
+    answer: 'الحفرة',
+    hint: 'كلما حفرت أكثر زاد حجمها',
+  },
+  {
+    question: 'ما هو الشهر الميلادي الذي إذا حذفت أول حرف منه أصبح فاكهة؟',
+    options: ['تموز', 'مارس', 'أبريل', 'يونيو'],
+    answer: 'تموز',
+    hint: 'احذف حرف التاء من تموز',
+  },
 ];
 
 const NUMBERS_BANK: RawQuestion[] = [
@@ -312,6 +470,30 @@ const NUMBERS_BANK: RawQuestion[] = [
     options: ['75', '65', '85', '55'],
     answer: '75',
     hint: '100 ناقص 25 يساوي 75',
+  },
+  {
+    question: 'ما هو متوسط الأرقام: 10، 20، 30؟',
+    options: ['20', '15', '25', '30'],
+    answer: '20',
+    hint: 'المجموع 60 مقسوماً على 3 يساوي 20',
+  },
+  {
+    question: 'ما هو ناتج (100 ÷ 4) + 25؟',
+    options: ['50', '45', '55', '60'],
+    answer: '50',
+    hint: '100 ÷ 4 يساوي 25 ثم أضف 25',
+  },
+  {
+    question: 'كم يساوي 25% من 200؟',
+    options: ['50', '25', '75', '100'],
+    answer: '50',
+    hint: 'ربع العدد 200 هو 50',
+  },
+  {
+    question: 'ما هو ناتج (9 × 8) - 12؟',
+    options: ['60', '64', '58', '72'],
+    answer: '60',
+    hint: '9 × 8 يساوي 72 ثم اطرح 12',
   },
 ];
 
@@ -352,45 +534,72 @@ const GENERAL_BANK: RawQuestion[] = [
     answer: 'المريخ',
     hint: 'يتميز بلونه المائل للحمرة بسبب أكسيد الحديد',
   },
+  {
+    question: 'ما هو أكبر محيط في العالم؟',
+    options: ['المحيط الهادئ', 'المحيط الأطلسي', 'المحيط الهندي', 'المحيط المتجمد'],
+    answer: 'المحيط الهادئ',
+    hint: 'يغطي مساحة واسعة جداً بين آسيا والأمريكتين',
+  },
+  {
+    question: 'ما هو الغاز الأكثر وفرة في الغلاف الجوي للأرض؟',
+    options: ['النيتروجين', 'الأكسجين', 'ثاني أكسيد الكربون', 'الهيليوم'],
+    answer: 'النيتروجين',
+    hint: 'يشكل حوالي 78% من الهواء',
+  },
+  {
+    question: 'كم عدد ألوان قوس المطر الأساسية الشائعة؟',
+    options: ['7 ألوان', '5 ألوان', '6 ألوان', '8 ألوان'],
+    answer: '7 ألوان',
+    hint: 'تبدأ بالأحمر وتنتهي بالبنفسجي',
+  },
+  {
+    question: 'ما هي أعمق نقطة في محيطات الأرض؟',
+    options: ['خندق ماريانا', 'خندق جاوة', 'خندق بورتوريكو', 'خندق تونغا'],
+    answer: 'خندق ماريانا',
+    hint: 'يقع في المحيط الهادئ',
+  },
 ];
 
 const GAMES: GameItem[] = [
-  { id: 'g-1', title: 'عجلة الحظ', category: 'حظ وملكية', topic: 'cursed', badge: '1 / 32', reward: '+100 نقطة', description: 'عجلة حظ تدور بأسماء المشاركين حتى 50 اسماً وتختار الفائز.', isWheel: true },
-  { id: 'g-2', title: 'الصندوق الغامض', category: 'حظ وملكية', topic: 'cursed', badge: '2 / 32', reward: '+150 نقطة', description: 'تحدي الصناديق والمفاجآت والرهانات.' },
-  { id: 'g-3', title: 'أسرع إجابة', category: 'ثقافة', topic: 'general', badge: '3 / 32', reward: '+100 نقطة', description: 'سرعة بديهة وأسئلة ثقافية متنوعة للبث.' },
-  { id: 'g-4', title: 'أسئلة إسلامية', category: 'إسلاميات', topic: 'islamic', badge: '4 / 32', reward: '+100 نقطة', description: 'أسئلة إسلامية متنوعة من القرآن والسيرة والصحابة.' },
-  { id: 'g-5', title: 'تحدي المشاهير', category: 'مشاهير', topic: 'celebs', badge: '5 / 32', reward: '+100 نقطة', description: 'ألغاز وألقاب وأعمال أشهر النجوم والشخصيات.' },
-  { id: 'g-6', title: 'ألغاز ذكية', category: 'ألغاز', topic: 'riddles', badge: '6 / 32', reward: '+100 نقطة', description: 'ألغاز تفكير وذكاء تحرك الحماس في الجولة.' },
-  { id: 'g-7', title: 'تحدي الأرقام', category: 'أرقام', topic: 'numbers', badge: '7 / 32', reward: '+100 نقطة', description: 'مسائل حسابية ومتتابعات وسرعة أرقام.' },
-  { id: 'g-8', title: 'تحدي الاختيارات', category: 'ثقافة', topic: 'general', badge: '8 / 32', reward: '+100 نقطة', description: 'أربعة خيارات واضحة لاختبار سرعة الحسم.' },
-  { id: 'g-9', title: 'خمن الرقم', category: 'أرقام', topic: 'numbers', badge: '9 / 32', reward: '+100 نقطة', description: 'تحديات أرقام وتقديرات ذهنية سريعة.' },
-  { id: 'g-10', title: '4 فرق', category: 'حظ وملكية', topic: 'cursed', badge: '10 / 32', reward: '+100 نقطة', description: 'منافسة مفتوحة بين 4 فرق ببطاقات وحظ.' },
-  { id: 'g-11', title: 'فريقين', category: 'ثقافة', topic: 'general', badge: '11 / 32', reward: '+100 نقطة', description: 'مواجهة مباشرة بين فريقين في جولات متتالية.' },
-  { id: 'g-12', title: 'معلومات عامة', category: 'ثقافة', topic: 'general', badge: '12 / 32', reward: '+100 نقطة', description: 'جغرافيا وعلوم وطبيعة وعواصم العالم.' },
-  { id: 'g-13', title: 'صح أو خطأ', category: 'ثقافة', topic: 'general', badge: '13 / 32', reward: '+100 نقطة', description: 'حسم سريع بين الخيارات بدقة وتركيز.' },
-  { id: 'g-14', title: 'من هو؟', category: 'مشاهير', topic: 'celebs', badge: '14 / 32', reward: '+100 نقطة', description: 'تعرّف على الشخصية من خلال اللقب أو الإنجاز.' },
-  { id: 'g-15', title: 'فوازير سريعة', category: 'ألغاز', topic: 'riddles', badge: '15 / 32', reward: '+100 نقطة', description: 'فوازير خفيفة وسريعة لا تحتاج وقتاً طويلاً.' },
-  { id: 'g-16', title: 'سؤال وجواب', category: 'ثقافة', topic: 'general', badge: '16 / 32', reward: '+100 نقطة', description: 'أسئلة تفاعلية مباشرة للجمهور والمشاركين.' },
-  { id: 'g-17', title: 'تحدي الكلمات', category: 'ألغاز', topic: 'riddles', badge: '17 / 32', reward: '+100 نقطة', description: 'ألغاز لغوية وحروف وملاحظة دقيقة.' },
-  { id: 'g-18', title: 'المليون نقطة', category: 'حظ وملكية', topic: 'cursed', badge: '18 / 32', reward: '+200 نقطة', description: 'صناديق ومضاعفات ونقاط كبرى للمتصدرين.' },
-  { id: 'g-19', title: 'جولة الأبطال', category: 'أرقام', topic: 'numbers', badge: '19 / 32', reward: '+100 نقطة', description: 'تحديات أرقام وسرعة حساب للأبطال.' },
-  { id: 'g-20', title: 'تحدي العباقرة', category: 'ألغاز', topic: 'riddles', badge: '20 / 32', reward: '+100 نقطة', description: 'ألغاز أعمق لمحبي التحدي الذهني.' },
-  { id: 'g-21', title: 'أسرع تعليق', category: 'مشاهير', topic: 'celebs', badge: '21 / 32', reward: '+100 نقطة', description: 'أسئلة سريعة عن النجوم والرياضة والفن.' },
-  { id: 'g-22', title: 'أسئلة السيرة', category: 'إسلاميات', topic: 'islamic', badge: '22 / 32', reward: '+100 نقطة', description: 'محطات ومواقف من السيرة النبوية الشريفة.' },
-  { id: 'g-23', title: 'نجوم الشاشة', category: 'مشاهير', topic: 'celebs', badge: '23 / 32', reward: '+100 نقطة', description: 'ألقاب وبصمات أشهر نجوم الشاشة.' },
-  { id: 'g-24', title: 'شفرة الغموض', category: 'ألغاز', topic: 'riddles', badge: '24 / 32', reward: '+100 نقطة', description: 'فك الألغاز والرموز الذكية خطوة بخطوة.' },
-  { id: 'g-25', title: 'سباق الحساب', category: 'أرقام', topic: 'numbers', badge: '25 / 32', reward: '+100 نقطة', description: 'سرعة ضرب وقسمة وجمع وطرح أمام الجمهور.' },
-  { id: 'g-26', title: 'الاختيار الذكي', category: 'ثقافة', topic: 'general', badge: '26 / 32', reward: '+100 نقطة', description: 'أسئلة متنوعة تحتاج تركيزاً قبل الاختيار.' },
-  { id: 'g-27', title: 'صندوق المفاجآت', category: 'حظ وملكية', topic: 'cursed', badge: '27 / 32', reward: '+100 نقطة', description: 'مفاجآت الصناديق وتبديل الحظ في البث.' },
-  { id: 'g-28', title: 'ديربي الفرق', category: 'أرقام', topic: 'numbers', badge: '28 / 32', reward: '+100 نقطة', description: 'تحديات أرقام حماسية بين الفرق.' },
-  { id: 'g-29', title: 'عواصم وبلدان', category: 'ثقافة', topic: 'general', badge: '29 / 32', reward: '+100 نقطة', description: 'اختبر معلوماتك في العواصم والمعالم العالمية.' },
-  { id: 'g-30', title: 'نبض التفاعل', category: 'مشاهير', topic: 'celebs', badge: '30 / 32', reward: '+100 نقطة', description: 'أسئلة سريعة وممتعة عن أبرز الشخصيات.' },
-  { id: 'g-31', title: 'معلومات دينية', category: 'إسلاميات', topic: 'islamic', badge: '31 / 32', reward: '+100 نقطة', description: 'أسئلة دينية مفيدة في أجواء هادئة ومرتبة.' },
-  { id: 'g-32', title: 'ختام التحدي', category: 'حظ وملكية', topic: 'cursed', badge: '32 / 32', reward: '+200 نقطة', description: 'جولة الختام وصناديق الحسم الكبرى.' },
+  { id: 'g-1', title: 'عجلة الحظ', category: 'حظ وملكية', topic: 'cursed', badge: '1 / 33', reward: '+100 نقطة', description: 'عجلة حظ تدور بأسماء المشاركين حتى 50 اسماً وتختار الفائز.', isWheel: true },
+  { id: 'g-2', title: 'الصندوق الغامض', category: 'حظ وملكية', topic: 'cursed', badge: '2 / 33', reward: '+150 نقطة', description: 'تحدي الصناديق والمفاجآت والرهانات.' },
+  { id: 'g-3', title: 'أسرع إجابة', category: 'ثقافة', topic: 'general', badge: '3 / 33', reward: '+100 نقطة', description: 'سرعة بديهة وأسئلة ثقافية متنوعة للبث.' },
+  { id: 'g-4', title: 'أسئلة إسلامية', category: 'إسلاميات', topic: 'islamic', badge: '4 / 33', reward: '+100 نقطة', description: 'أسئلة إسلامية متنوعة من القرآن والسيرة والصحابة.' },
+  { id: 'g-5', title: 'تحدي المشاهير', category: 'مشاهير', topic: 'celebs', badge: '5 / 33', reward: '+100 نقطة', description: 'ألغاز وألقاب وأعمال أشهر النجوم والشخصيات.' },
+  { id: 'g-6', title: 'ألغاز ذكية', category: 'ألغاز', topic: 'riddles', badge: '6 / 33', reward: '+100 نقطة', description: 'ألغاز تفكير وذكاء تحرك الحماس في الجولة.' },
+  { id: 'g-7', title: 'تحدي الأرقام', category: 'أرقام ومعدلات', topic: 'numbers', badge: '7 / 33', reward: '+100 نقطة', description: 'مسائل حسابية ومعدلات رياضية وسرعة أرقام.' },
+  { id: 'g-8', title: 'تحدي الاختيارات', category: 'ثقافة', topic: 'general', badge: '8 / 33', reward: '+100 نقطة', description: 'أربعة خيارات واضحة لاختبار سرعة الحسم.' },
+  { id: 'g-9', title: 'خمن الرقم', category: 'أرقام ومعدلات', topic: 'numbers', badge: '9 / 33', reward: '+100 نقطة', description: 'تحديات أرقام ومعدلات وتقديرات ذهنية سريعة.' },
+  { id: 'g-10', title: '4 فرق', category: 'حظ وملكية', topic: 'cursed', badge: '10 / 33', reward: '+100 نقطة', description: 'منافسة مفتوحة بين 4 فرق ببطاقات وحظ.' },
+  { id: 'g-11', title: 'فريقين', category: 'ثقافة', topic: 'general', badge: '11 / 33', reward: '+100 نقطة', description: 'مواجهة مباشرة بين فريقين في جولات متتالية.' },
+  { id: 'g-12', title: 'معلومات عامة', category: 'ثقافة', topic: 'general', badge: '12 / 33', reward: '+100 نقطة', description: 'جغرافيا وعلوم وطبيعة وعواصم العالم.' },
+  { id: 'g-13', title: 'صح أو خطأ', category: 'ثقافة', topic: 'general', badge: '13 / 33', reward: '+100 نقطة', description: 'حسم سريع بين الخيارات بدقة وتركيز.' },
+  { id: 'g-14', title: 'من هو؟', category: 'مشاهير', topic: 'celebs', badge: '14 / 33', reward: '+100 نقطة', description: 'تعرّف على الشخصية من خلال اللقب أو الإنجاز.' },
+  { id: 'g-15', title: 'فوازير سريعة', category: 'ألغاز', topic: 'riddles', badge: '15 / 33', reward: '+100 نقطة', description: 'فوازير خفيفة وسريعة لا تحتاج وقتاً طويلاً.' },
+  { id: 'g-16', title: 'سؤال وجواب', category: 'ثقافة', topic: 'general', badge: '16 / 33', reward: '+100 نقطة', description: 'أسئلة تفاعلية مباشرة للجمهور والمشاركين.' },
+  { id: 'g-17', title: 'تحدي الكلمات', category: 'ألغاز', topic: 'riddles', badge: '17 / 33', reward: '+100 نقطة', description: 'ألغاز لغوية وحروف وملاحظة دقيقة.' },
+  { id: 'g-18', title: 'المليون نقطة', category: 'حظ وملكية', topic: 'cursed', badge: '18 / 33', reward: '+200 نقطة', description: 'صناديق ومضاعفات ونقاط كبرى للمتصدرين.' },
+  { id: 'g-19', title: 'جولة الأبطال', category: 'أرقام ومعدلات', topic: 'numbers', badge: '19 / 33', reward: '+100 نقطة', description: 'معدلات حسابية وسرعة أرقام للأبطال.' },
+  { id: 'g-20', title: 'تحدي العباقرة', category: 'ألغاز', topic: 'riddles', badge: '20 / 33', reward: '+100 نقطة', description: 'ألغاز أعمق لمحبي التحدي الذهني.' },
+  { id: 'g-21', title: 'أسرع تعليق', category: 'مشاهير', topic: 'celebs', badge: '21 / 33', reward: '+100 نقطة', description: 'أسئلة سريعة عن النجوم والرياضة والفن.' },
+  { id: 'g-22', title: 'أسئلة السيرة', category: 'إسلاميات', topic: 'islamic', badge: '22 / 33', reward: '+100 نقطة', description: 'محطات ومواقف من السيرة النبوية الشريفة.' },
+  { id: 'g-23', title: 'نجوم الشاشة', category: 'مشاهير', topic: 'celebs', badge: '23 / 33', reward: '+100 نقطة', description: 'ألقاب وبصمات أشهر نجوم الشاشة.' },
+  { id: 'g-24', title: 'شفرة الغموض', category: 'ألغاز', topic: 'riddles', badge: '24 / 33', reward: '+100 نقطة', description: 'فك الألغاز والرموز الذكية خطوة بخطوة.' },
+  { id: 'g-25', title: 'سباق الحساب', category: 'أرقام ومعدلات', topic: 'numbers', badge: '25 / 33', reward: '+100 نقطة', description: 'معدلات وعمليات حسابية سريعة أمام الجمهور.' },
+  { id: 'g-26', title: 'الاختيار الذكي', category: 'ثقافة', topic: 'general', badge: '26 / 33', reward: '+100 نقطة', description: 'أسئلة متنوعة تحتاج تركيزاً قبل الاختيار.' },
+  { id: 'g-27', title: 'صندوق المفاجآت', category: 'حظ وملكية', topic: 'cursed', badge: '27 / 33', reward: '+100 نقطة', description: 'مفاجآت الصناديق وتبديل الحظ في البث.' },
+  { id: 'g-28', title: 'ديربي الفرق', category: 'أرقام ومعدلات', topic: 'numbers', badge: '28 / 33', reward: '+100 نقطة', description: 'تحديات أرقام ومعدلات حماسية بين الفرق.' },
+  { id: 'g-29', title: 'عواصم وبلدان', category: 'ثقافة', topic: 'general', badge: '29 / 33', reward: '+100 نقطة', description: 'اختبر معلوماتك في العواصم والمعالم العالمية.' },
+  { id: 'g-30', title: 'نبض التفاعل', category: 'مشاهير', topic: 'celebs', badge: '30 / 33', reward: '+100 نقطة', description: 'أسئلة سريعة وممتعة عن أبرز الشخصيات.' },
+  { id: 'g-31', title: 'معلومات دينية', category: 'إسلاميات', topic: 'islamic', badge: '31 / 33', reward: '+100 نقطة', description: 'أسئلة دينية مفيدة في أجواء هادئة ومرتبة.' },
+  { id: 'g-32', title: 'ختام التحدي', category: 'حظ وملكية', topic: 'cursed', badge: '32 / 33', reward: '+200 نقطة', description: 'جولة الختام وصناديق الحسم الكبرى.' },
+  { id: 'g-33', title: 'أعلام', category: 'أعلام', topic: 'flags', badge: '33 / 33', reward: '+150 نقطة', description: 'تظهر صورة العلم ورموزه وتخمن اسم الدولة.' },
 ];
 
 function getBaseBankForTopic(topic: TopicKey): RawQuestion[] {
   switch (topic) {
+    case 'flags':
+      return FLAGS_BANK;
     case 'cursed':
       return CURSED_BOX_QS;
     case 'islamic':
@@ -407,45 +616,70 @@ function getBaseBankForTopic(topic: TopicKey): RawQuestion[] {
   }
 }
 
-function build100QuestionsForGame(game: GameItem, gameIdx: number): QuestionItem[] {
+function buildQuestionSetForGame(game: GameItem, gameIdx: number): QuestionItem[] {
   const base = getBaseBankForTopic(game.topic);
   const result: QuestionItem[] = [];
 
-  for (let i = 0; i < QUESTIONS_PER_GAME; i++) {
-    const item = base[i % base.length];
-    const roundNum = Math.floor(i / base.length) + 1;
-    const isDirect = roundNum === 1;
+  for (let i = 0; i < TARGET_QUESTIONS_PER_GAME; i++) {
+    const src = base[i % base.length];
+    const cycle = Math.floor(i / base.length) + 1;
 
-    if (game.topic === 'numbers' && !isDirect) {
-      const mult = roundNum + 1;
-      const a = 6 + ((gameIdx + i) % 14);
-      const b = 3 + ((i * 2 + gameIdx) % 9);
-      const bonus = roundNum * 5;
-      const correctNum = a * mult + b + bonus;
-      const wrong1 = correctNum + 10;
-      const wrong2 = Math.max(1, correctNum - 8);
-      const wrong3 = correctNum + 15;
-      const ansStr = `${correctNum}`;
+    if (game.topic === 'numbers') {
+      const rateA = 12 + ((gameIdx * 3 + i) % 18);
+      const rateB = 18 + ((gameIdx * 5 + i * 2) % 22);
+      const hours = 2 + (cycle % 5);
+      const avgResult = Math.round((rateA + rateB) / 2);
+      const sumRate = rateA * hours + rateB;
+
+      if (i % 2 === 0) {
+        const ans = `${avgResult}`;
+        result.push({
+          id: `${game.id}-q-${i + 1}`,
+          question: `معدل حسابي: ما متوسط المعدلين ${rateA} و ${rateB}؟`,
+          options: [ans, `${avgResult + 4}`, `${Math.max(1, avgResult - 3)}`, `${avgResult + 8}`],
+          answer: ans,
+          hint: `اجمع ${rateA} + ${rateB} ثم اقسم على 2`,
+        });
+      } else {
+        const ans = `${sumRate}`;
+        result.push({
+          id: `${game.id}-q-${i + 1}`,
+          question: `معدل إنتاج: إذا كان المعدل ${rateA} لمدة ${hours} ساعات، ثم أضفنا ${rateB}، فما المجموع؟`,
+          options: [ans, `${sumRate + 12}`, `${Math.max(1, sumRate - 10)}`, `${sumRate + 20}`],
+          answer: ans,
+          hint: `اضرب ${rateA} × ${hours} ثم أضف ${rateB}`,
+        });
+      }
+      continue;
+    }
+
+    if (game.topic === 'flags' && src.flagVisual) {
+      const f = src.flagVisual;
+      const distractors = FLAGS_CATALOG.filter((item) => item.country !== f.country);
+      const opts = [
+        f.country,
+        distractors[(i + 1) % distractors.length].country,
+        distractors[(i + 4) % distractors.length].country,
+        distractors[(i + 7) % distractors.length].country,
+      ];
       result.push({
         id: `${game.id}-q-${i + 1}`,
-        question: `جولة ${roundNum} — ما ناتج (${a} × ${mult}) + ${b} + ${bonus}؟`,
-        options: [ansStr, `${wrong1}`, `${wrong2}`, `${wrong3}`],
-        answer: ansStr,
-        hint: `ابدأ بالضرب (${a} × ${mult}) ثم أضف ${b + bonus}`,
+        question: src.question,
+        options: opts,
+        answer: f.country,
+        hint: f.accentLabel,
+        flagVisual: f,
       });
       continue;
     }
 
-    const questionText = isDirect
-      ? item.question
-      : `[جولة ${roundNum} • ${game.title}] ${item.question}`;
-
     result.push({
       id: `${game.id}-q-${i + 1}`,
-      question: questionText,
-      options: [...item.options],
-      answer: item.answer,
-      hint: item.hint,
+      question: src.question,
+      options: [...src.options],
+      answer: src.answer,
+      hint: src.hint,
+      flagVisual: src.flagVisual,
     });
   }
 
@@ -510,11 +744,10 @@ export default function HomePage() {
   const [customDeltaInput, setCustomDeltaInput] = useState<string[]>(['100', '100', '100', '100']);
   const [soloScore, setSoloScore] = useState<number>(0);
 
-  // سجل الأسئلة التي تم لعبها مسبقاً لكل لعبة لتجنب التكرار عند العودة للموقع
   const [seenQuestionIdsByGame, setSeenQuestionIdsByGame] = useState<Record<string, string[]>>({});
   const [shuffledDeck, setShuffledDeck] = useState<QuestionItem[]>([]);
   const [qIndex, setQIndex] = useState<number>(0);
-  const [optionSeed, setOptionSeed] = useState<number>(() => Math.floor(Math.random() * 10000));
+  const [optionSeed, setOptionSeed] = useState<number>(() => Math.floor(Math.random() * 100000));
   const [pickedOption, setPickedOption] = useState<string | null>(null);
   const [showAnswer, setShowAnswer] = useState<boolean>(false);
   const [showHint, setShowHint] = useState<boolean>(false);
@@ -620,8 +853,8 @@ export default function HomePage() {
   }, [activeGame.id]);
 
   const fullGameQuestions = useMemo(() => {
-    const generated100 = build100QuestionsForGame(activeGame, gameNumber);
-    return [...generated100, ...(addedQs[activeGame.id] || [])];
+    const built = buildQuestionSetForGame(activeGame, gameNumber);
+    return [...built, ...(addedQs[activeGame.id] || [])];
   }, [activeGame, gameNumber, addedQs]);
 
   const buildFreshShuffledDeck = (
@@ -633,7 +866,6 @@ export default function HomePage() {
     let unseen = pool.filter((q) => !seenSet.has(q.id));
     let updatedSeenIds = seenMap[gameId] || [];
 
-    // إذا تم إنهاء جميع الأسئلة في اللعبة، نبدأ دورة جديدة مخلوطة بالكامل
     if (unseen.length === 0) {
       unseen = [...pool];
       updatedSeenIds = [];
@@ -707,7 +939,7 @@ export default function HomePage() {
     setPickedOption(null);
     setShowAnswer(false);
     setShowHint(false);
-    setStatusNote('تمت إعادة ضبط السجل وخلط 100 سؤال');
+    setStatusNote('تمت إعادة ضبط السجل وخلط الأسئلة');
   };
 
   const displayedOptions = useMemo(() => {
@@ -751,7 +983,7 @@ export default function HomePage() {
     const targetGame = GAMES.find((g) => g.id === id) || GAMES[0];
     const targetIdx = GAMES.findIndex((g) => g.id === targetGame.id);
     const pool = [
-      ...build100QuestionsForGame(targetGame, targetIdx >= 0 ? targetIdx + 1 : 1),
+      ...buildQuestionSetForGame(targetGame, targetIdx >= 0 ? targetIdx + 1 : 1),
       ...(addedQs[targetGame.id] || []),
     ];
 
@@ -1047,7 +1279,7 @@ export default function HomePage() {
               }}
               className="rounded-xl px-4 py-1.5 text-sm font-black hover:opacity-95"
             >
-              الألعاب (32)
+              الألعاب (33)
             </button>
           </div>
         </div>
@@ -1072,7 +1304,7 @@ export default function HomePage() {
                   }}
                   className="mb-6 rounded-full border px-5 py-1.5 text-xs sm:text-sm font-black tracking-wider text-slate-200"
                 >
-                  LIVE ARENA • 32 GAMES • 100 QUESTIONS EACH
+                  LIVE ARENA • 33 GAMES EDITION
                 </div>
 
                 <div className="mb-12 text-5xl sm:text-7xl font-black tracking-wider">
@@ -1180,7 +1412,7 @@ export default function HomePage() {
                   قاعة الألعاب
                 </h1>
                 <p className="mt-1 text-sm font-bold text-slate-300">
-                  32 لعبة • 100 سؤال لكل لعبة
+                  33 لعبة جاهزة للبث
                 </p>
               </div>
 
@@ -1260,7 +1492,7 @@ export default function HomePage() {
                       style={{ color: config.primaryColor }}
                       className="mt-1.5 text-base font-black"
                     >
-                      {game.reward} • 100 سؤال
+                      {game.reward}
                     </div>
                     <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
                       {game.description}
@@ -1307,7 +1539,7 @@ export default function HomePage() {
                       سؤال {(qIndex % questionsList.length) + 1} / {questionsList.length}
                     </span>
                     <span className="rounded-xl bg-emerald-500/15 px-3 py-1 text-xs font-black text-emerald-300">
-                      ظهرت سابقاً: {seenCountForActiveGame} / {fullGameQuestions.length}
+                      مكتشف: {seenCountForActiveGame} / {fullGameQuestions.length}
                     </span>
                   </>
                 )}
@@ -1602,6 +1834,32 @@ export default function HomePage() {
                       الدور الحالي: {currentTeamLabel} • {statusNote}
                     </div>
 
+                    {currentQ.flagVisual && (
+                      <div className="mx-auto mb-6 flex w-full max-w-md flex-col items-center rounded-3xl border-2 border-white/25 bg-black/45 p-5 shadow-2xl">
+                        <div className="mb-3 flex h-32 w-56 flex-col overflow-hidden rounded-2xl border-2 border-white/60 shadow-lg">
+                          <div
+                            style={{ backgroundColor: currentQ.flagVisual.topColor }}
+                            className="flex-1"
+                          />
+                          <div
+                            style={{ backgroundColor: currentQ.flagVisual.midColor }}
+                            className="flex flex-1 items-center justify-center"
+                          >
+                            <span className="rounded-lg bg-black/55 px-3 py-1 text-lg font-black tracking-widest text-white">
+                              {currentQ.flagVisual.code}
+                            </span>
+                          </div>
+                          <div
+                            style={{ backgroundColor: currentQ.flagVisual.botColor }}
+                            className="flex-1"
+                          />
+                        </div>
+                        <span className="text-xs font-bold text-slate-300">
+                          راية رسمية • خمّن الدولة
+                        </span>
+                      </div>
+                    )}
+
                     <div className="mb-8 rounded-3xl border border-white/15 bg-black/30 px-6 py-8 sm:px-10 sm:py-10">
                       <h2 className="text-3xl sm:text-5xl font-black leading-relaxed text-white">
                         {currentQ.question}
@@ -1694,7 +1952,7 @@ export default function HomePage() {
                         onClick={resetSeenAndReshuffle}
                         className="rounded-2xl bg-white/[0.06] px-4 py-3.5 text-sm font-black text-slate-200 hover:bg-white/[0.12]"
                       >
-                        ↻ إعادة دورة 100 سؤال
+                        ↻ إعادة دورة الأسئلة
                       </button>
                       <button
                         type="button"
