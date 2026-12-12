@@ -47,7 +47,8 @@ interface BrandConfig {
   canvasColor: string;
 }
 
-const STORAGE_KEY = 'az_gamingz_v13_32games_shuffled';
+const STORAGE_KEY = 'az_gamingz_v14_wheel_names_center';
+const MAX_WHEEL_NAMES = 50;
 
 const COLOR_THEMES: ColorTheme[] = [
   {
@@ -103,13 +104,16 @@ const DEFAULT_CONFIG: BrandConfig = {
 const INITIAL_TEAMS = ['فريق 1', 'فريق 2', 'فريق 3', 'فريق 4'];
 const TEAM_PALETTE = ['#38bdf8', '#f59e0b', '#34d399', '#f472b6'];
 
-const WHEEL_SEGMENTS = [
-  { label: '+100 نقطة', delta: 100, color: '#38bdf8' },
-  { label: '+200 نقطة', delta: 200, color: '#a855f7' },
-  { label: 'مضاعفة الحظ +150', delta: 150, color: '#34d399' },
-  { label: 'خصم خفيف -50', delta: -50, color: '#fb7185' },
-  { label: '+250 نقطة', delta: 250, color: '#f59e0b' },
-  { label: 'جولة إضافية +50', delta: 50, color: '#22d3ee' },
+const DEFAULT_WHEEL_NAMES = ['فهد', 'سارة', 'عمر', 'نورة', 'زياد', 'ليان'];
+const WHEEL_SLICE_COLORS = [
+  '#38bdf8',
+  '#a855f7',
+  '#34d399',
+  '#f59e0b',
+  '#fb7185',
+  '#22d3ee',
+  '#c084fc',
+  '#eab308',
 ];
 
 const CURSED_BOX_QS: QuestionItem[] = [
@@ -347,7 +351,7 @@ const GENERAL_BANK: QuestionItem[] = [
 ];
 
 const GAMES: GameItem[] = [
-  { id: 'g-1', title: 'عجلة الحظ', category: 'حظ وملكية', topic: 'cursed', badge: '1 / 32', reward: '+100 نقطة', description: 'عجلة حظ تدور وتختار مكافأة أو تحدياً للجمهور.', isWheel: true },
+  { id: 'g-1', title: 'عجلة الحظ', category: 'حظ وملكية', topic: 'cursed', badge: '1 / 32', reward: '+100 نقطة', description: 'عجلة حظ تدور بأسماء المشاركين حتى 50 اسماً وتختار الفائز.', isWheel: true },
   { id: 'g-2', title: 'الصندوق الغامض', category: 'حظ وملكية', topic: 'cursed', badge: '2 / 32', reward: '+150 نقطة', description: 'تحدي الصناديق والمفاجآت والرهانات.' },
   { id: 'g-3', title: 'أسرع إجابة', category: 'ثقافة', topic: 'general', badge: '3 / 32', reward: '+100 نقطة', description: 'سرعة بديهة وأسئلة ثقافية متنوعة للبث.' },
   { id: 'g-4', title: 'أسئلة إسلامية', category: 'إسلاميات', topic: 'islamic', badge: '4 / 32', reward: '+100 نقطة', description: 'أسئلة إسلامية متنوعة من القرآن والسيرة والصحابة.' },
@@ -399,16 +403,46 @@ function getBankForTopic(topic: TopicKey): QuestionItem[] {
   }
 }
 
-// خلط الخيارات بحيث تتغير مكان الإجابة الصحيحة من سؤال لآخر ومن لعبة لأخرى
 function getShuffledOptions(options: string[], seed: number): string[] {
   const arr = [...options];
   for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.abs((seed * 7 + i * 13 + 3)) % (i + 1);
+    const j = Math.abs(seed * 7 + i * 13 + 3) % (i + 1);
     const temp = arr[i];
     arr[i] = arr[j];
     arr[j] = temp;
   }
   return arr;
+}
+
+function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
+  const rad = ((angleDeg - 90) * Math.PI) / 180;
+  return {
+    x: cx + r * Math.cos(rad),
+    y: cy + r * Math.sin(rad),
+  };
+}
+
+function describeSlicePath(cx: number, cy: number, r: number, startAngle: number, endAngle: number) {
+  const start = polarToCartesian(cx, cy, r, endAngle);
+  const end = polarToCartesian(cx, cy, r, startAngle);
+  const largeArcFlag = endAngle - startAngle <= 180 ? '0' : '1';
+  return [
+    'M',
+    cx,
+    cy,
+    'L',
+    start.x,
+    start.y,
+    'A',
+    r,
+    r,
+    0,
+    largeArcFlag,
+    0,
+    end.x,
+    end.y,
+    'Z',
+  ].join(' ');
 }
 
 export default function HomePage() {
@@ -438,10 +472,13 @@ export default function HomePage() {
   const [showAnswer, setShowAnswer] = useState<boolean>(false);
   const [showHint, setShowHint] = useState<boolean>(false);
 
-  // حالة عجلة الحظ الدوارة
+  // عجلة الحظ بأسماء المشاركين (حتى 50 اسماً)
+  const [wheelNames, setWheelNames] = useState<string[]>(DEFAULT_WHEEL_NAMES);
+  const [newWheelName, setNewWheelName] = useState<string>('');
   const [wheelAngle, setWheelAngle] = useState<number>(0);
   const [wheelSpinning, setWheelSpinning] = useState<boolean>(false);
-  const [wheelResult, setWheelResult] = useState<string>('اضغط «لف العجلة» لبدء الدوران');
+  const [wheelWinner, setWheelWinner] = useState<string | null>(null);
+  const [wheelResult, setWheelResult] = useState<string>('أضف الأسماء ثم اضغط «لف العجلة»');
 
   const [secondsLeft, setSecondsLeft] = useState<number>(30);
   const [timerRunning, setTimerRunning] = useState<boolean>(false);
@@ -468,6 +505,9 @@ export default function HomePage() {
           setScores(parsed.scores);
         }
         if (typeof parsed.soloScore === 'number') setSoloScore(parsed.soloScore);
+        if (Array.isArray(parsed.wheelNames) && parsed.wheelNames.length > 0) {
+          setWheelNames(parsed.wheelNames.slice(0, MAX_WHEEL_NAMES));
+        }
       }
     } catch {
       // تجاهل أخطاء التخزين
@@ -478,12 +518,12 @@ export default function HomePage() {
     try {
       window.localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ config, teamNames, teamColors, scores, soloScore })
+        JSON.stringify({ config, teamNames, teamColors, scores, soloScore, wheelNames })
       );
     } catch {
       // تجاهل أخطاء التخزين
     }
-  }, [config, teamNames, teamColors, scores, soloScore]);
+  }, [config, teamNames, teamColors, scores, soloScore, wheelNames]);
 
   useEffect(() => {
     if (!timerRunning) return;
@@ -569,7 +609,8 @@ export default function HomePage() {
     setShowHint(false);
     setSecondsLeft(30);
     setTimerRunning(false);
-    setWheelResult('اضغط «لف العجلة» لبدء الدوران');
+    setWheelWinner(null);
+    setWheelResult('أضف الأسماء ثم اضغط «لف العجلة»');
     setStatusNote('جاهز للجولة');
     setStage('play');
   };
@@ -582,22 +623,61 @@ export default function HomePage() {
     setScores((prev) => prev.map((v, i) => (i === index ? v + delta : v)));
   };
 
+  const handleAddWheelName = () => {
+    const trimmed = newWheelName.trim();
+    if (!trimmed) return;
+    if (wheelNames.length >= MAX_WHEEL_NAMES) {
+      setWheelResult(`الحد الأقصى ${MAX_WHEEL_NAMES} اسماً`);
+      return;
+    }
+    setWheelNames((prev) => [...prev, trimmed]);
+    setNewWheelName('');
+    setWheelWinner(null);
+    setWheelResult(`تمت إضافة «${trimmed}» إلى العجلة`);
+  };
+
+  const handleWheelInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleAddWheelName();
+    }
+  };
+
+  const handleRemoveWheelName = (idx: number) => {
+    setWheelNames((prev) => prev.filter((_, i) => i !== idx));
+    setWheelWinner(null);
+  };
+
   const handleSpinWheel = () => {
     if (wheelSpinning) return;
-    setWheelSpinning(true);
-    const chosenIdx = Math.floor(Math.random() * WHEEL_SEGMENTS.length);
-    const chosen = WHEEL_SEGMENTS[chosenIdx];
-    const sliceDeg = 360 / WHEEL_SEGMENTS.length;
-    const targetDeg = 360 * 5 + chosenIdx * sliceDeg + sliceDeg / 2;
+    if (wheelNames.length === 0) {
+      setWheelResult('أضف اسماً واحداً على الأقل أولاً');
+      return;
+    }
 
-    setWheelAngle((prev) => prev + targetDeg);
+    setWheelSpinning(true);
+    setWheelWinner(null);
+
+    const count = wheelNames.length;
+    const sliceDeg = 360 / count;
+    const chosenIdx = Math.floor(Math.random() * count);
+    const chosenName = wheelNames[chosenIdx];
+
+    // محاذاة مركز الشريحة المختارة مع المؤشر العلوي (0 درجة)
+    const sliceCenter = chosenIdx * sliceDeg + sliceDeg / 2;
+    const normalizedCurrent = ((wheelAngle % 360) + 360) % 360;
+    const desiredFinal = (360 - sliceCenter + 360) % 360;
+    const deltaAngle = ((desiredFinal - normalizedCurrent + 360) % 360) + 360 * 6;
+
+    setWheelAngle((prev) => prev + deltaAngle);
 
     window.setTimeout(() => {
       setWheelSpinning(false);
-      setWheelResult(`النتيجة: ${chosen.label}`);
-      addScore(activeTeamIdx, chosen.delta);
-      setStatusNote(`${chosen.label} (${currentTeamLabel})`);
-    }, 2800);
+      setWheelWinner(chosenName);
+      setWheelResult(`الاسم الفائز: ${chosenName}`);
+      addScore(activeTeamIdx, 100);
+      setStatusNote(`فاز «${chosenName}» (+100 نقطة)`);
+    }, 3000);
   };
 
   const handleSelectOption = (opt: string, optIdx: number) => {
@@ -633,7 +713,7 @@ export default function HomePage() {
     const count = Math.max(1, teamCount);
     setOptionTeamMap((prev) => ({
       ...prev,
-      [optIdx]: (((prev[optIdx] ?? 0) + 1) % count),
+      [optIdx]: ((prev[optIdx] ?? 0) + 1) % count,
     }));
   };
 
@@ -698,6 +778,10 @@ export default function HomePage() {
           0% { transform: rotate(0deg); }
           100% { transform: rotate(360deg); }
         }
+        @keyframes entrancePop {
+          0% { opacity: 0; transform: translateY(18px) scale(0.97); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
         .merged-shimmer-text {
           background: linear-gradient(
             90deg,
@@ -729,6 +813,9 @@ export default function HomePage() {
         .inner-name-orbit {
           animation: innerFrameSpin 7s linear infinite;
         }
+        .arena-entrance {
+          animation: entrancePop 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
       `}</style>
 
       <div
@@ -736,8 +823,8 @@ export default function HomePage() {
         style={{
           background:
             stage === 'play'
-              ? `radial-gradient(circle at 50% 22%, ${singleGameTone}22 0%, transparent 56%)`
-              : `radial-gradient(circle at 50% 20%, ${config.primaryColor}24 0%, transparent 52%), radial-gradient(circle at 12% 84%, ${config.secondaryColor}20 0%, transparent 48%), radial-gradient(circle at 88% 82%, ${config.highlightColor}1a 0%, transparent 48%)`,
+              ? `radial-gradient(circle at 50% 25%, ${singleGameTone}26 0%, transparent 58%)`
+              : `radial-gradient(circle at 50% 18%, ${config.primaryColor}33 0%, transparent 54%), radial-gradient(circle at 12% 84%, ${config.secondaryColor}2b 0%, transparent 48%), radial-gradient(circle at 88% 82%, ${config.highlightColor}24 0%, transparent 48%)`,
         }}
       />
 
@@ -792,17 +879,28 @@ export default function HomePage() {
       </header>
 
       <main className="relative z-10 flex w-full flex-1 flex-col px-3 sm:px-6 py-6">
-        {/* شاشة البداية والترحيب */}
+        {/* شاشة الدخول والترحيب الجذابة */}
         {stage === 'welcome' && (
-          <section className="flex w-full flex-1 flex-col items-center justify-center py-6 text-center">
+          <section className="arena-entrance flex w-full flex-1 flex-col items-center justify-center py-6 text-center">
             {welcomeStep === 'intro' ? (
               <div
                 style={{
-                  background: `linear-gradient(160deg, ${config.surfaceColor}ee, ${config.canvasColor}f6)`,
-                  borderColor: `${config.primaryColor}38`,
+                  background: `linear-gradient(155deg, ${config.surfaceColor}f4, ${config.canvasColor}fa)`,
+                  borderColor: `${config.primaryColor}55`,
+                  boxShadow: `0 25px 80px -20px ${config.primaryColor}45`,
                 }}
-                className="flex w-full max-w-4xl flex-col items-center justify-center rounded-[2.4rem] border px-6 py-16 sm:px-12 shadow-2xl"
+                className="soft-sheen-layer flex w-full max-w-4xl flex-col items-center justify-center rounded-[2.6rem] border-2 px-6 py-16 sm:px-12"
               >
+                <div
+                  style={{
+                    borderColor: `${config.secondaryColor}65`,
+                    backgroundColor: `${config.primaryColor}14`,
+                  }}
+                  className="mb-6 rounded-full border px-5 py-1.5 text-xs sm:text-sm font-black tracking-wider text-slate-200"
+                >
+                  LIVE ARENA • 32 GAMES EDITION
+                </div>
+
                 <div className="mb-12 text-5xl sm:text-7xl font-black tracking-wider">
                   <span className="merged-shimmer-text">{config.brandName}</span>
                 </div>
@@ -813,7 +911,7 @@ export default function HomePage() {
                   style={{
                     background: `linear-gradient(135deg, ${config.primaryColor}, ${config.secondaryColor})`,
                   }}
-                  className="rounded-3xl px-14 py-5 text-2xl sm:text-3xl font-black text-slate-950 shadow-xl transition hover:scale-[1.04]"
+                  className="rounded-3xl px-14 py-5 text-2xl sm:text-3xl font-black text-slate-950 shadow-2xl transition hover:scale-[1.05]"
                 >
                   التالي ←
                 </button>
@@ -821,30 +919,31 @@ export default function HomePage() {
             ) : (
               <div
                 style={{
-                  background: `linear-gradient(160deg, ${config.surfaceColor}ee, ${config.canvasColor}f6)`,
-                  borderColor: `${config.primaryColor}38`,
+                  background: `linear-gradient(155deg, ${config.surfaceColor}f4, ${config.canvasColor}fa)`,
+                  borderColor: `${config.primaryColor}55`,
+                  boxShadow: `0 25px 80px -20px ${config.secondaryColor}45`,
                 }}
-                className="flex w-full max-w-4xl flex-col items-center justify-center rounded-[2.4rem] border px-6 py-12 sm:px-12 shadow-2xl"
+                className="soft-sheen-layer flex w-full max-w-4xl flex-col items-center justify-center rounded-[2.6rem] border-2 px-6 py-12 sm:px-12"
               >
                 {/* إطار يدور داخل نطاق شعار AZ نفسه */}
                 <div
                   style={{
-                    background: `linear-gradient(145deg, ${config.surfaceColor}, ${config.primaryColor}22, ${config.secondaryColor}22)`,
-                    borderColor: `${config.highlightColor}70`,
+                    background: `linear-gradient(145deg, ${config.surfaceColor}, ${config.primaryColor}26, ${config.secondaryColor}26)`,
+                    borderColor: `${config.highlightColor}85`,
                   }}
-                  className="relative mb-6 flex h-32 w-48 items-center justify-center overflow-hidden rounded-[2rem] border-2 shadow-xl"
+                  className="relative mb-6 flex h-36 w-52 items-center justify-center overflow-hidden rounded-[2.2rem] border-2 shadow-2xl"
                 >
                   <div
                     style={{
-                      borderColor: `${config.primaryColor}85`,
+                      borderColor: `${config.primaryColor}90`,
                     }}
-                    className="inner-name-orbit pointer-events-none absolute h-24 w-24 rounded-full border-2 border-dashed"
+                    className="inner-name-orbit pointer-events-none absolute h-28 w-28 rounded-full border-2 border-dashed"
                   />
                   <div
                     style={{
-                      borderColor: `${config.secondaryColor}85`,
+                      borderColor: `${config.secondaryColor}90`,
                     }}
-                    className="inner-name-orbit pointer-events-none absolute h-16 w-16 rounded-2xl border"
+                    className="inner-name-orbit pointer-events-none absolute h-20 w-20 rounded-2xl border"
                   />
                   <span className="merged-shimmer-text relative z-10 text-5xl font-black tracking-wider">
                     AZ
@@ -882,7 +981,7 @@ export default function HomePage() {
                   style={{
                     background: `linear-gradient(135deg, ${config.primaryColor}, ${config.secondaryColor})`,
                   }}
-                  className="rounded-3xl px-14 py-5 text-2xl sm:text-3xl font-black text-slate-950 shadow-xl transition hover:scale-[1.04]"
+                  className="rounded-3xl px-14 py-5 text-2xl sm:text-3xl font-black text-slate-950 shadow-2xl transition hover:scale-[1.05]"
                 >
                   {config.startGamesLabel}
                 </button>
@@ -893,7 +992,7 @@ export default function HomePage() {
 
         {/* خانة الـ 32 لعبة */}
         {stage === 'games' && (
-          <section className="grid w-full grid-cols-1 gap-6 lg:grid-cols-12">
+          <section className="arena-entrance grid w-full grid-cols-1 gap-6 lg:grid-cols-12">
             <aside
               style={{
                 background: `linear-gradient(165deg, ${config.surfaceColor}f0, ${config.canvasColor}f6)`,
@@ -1008,9 +1107,9 @@ export default function HomePage() {
           </section>
         )}
 
-        {/* شاشة اللعب: خانة سؤال كبيرة وواضحة، إجابات مخلوطة، وعجلة حظ تدور */}
+        {/* شاشة اللعب */}
         {stage === 'play' && (
-          <section className="flex w-full flex-1 flex-col gap-5 text-center">
+          <section className="arena-entrance flex w-full flex-1 flex-col gap-5 text-center">
             <div
               style={{
                 backgroundColor: `${config.surfaceColor}f2`,
@@ -1076,43 +1175,191 @@ export default function HomePage() {
                   backgroundColor: `${config.surfaceColor}f5`,
                   borderColor: `${singleGameTone}34`,
                 }}
-                className="soft-sheen-layer flex flex-col items-center justify-between rounded-[2.2rem] border px-5 py-9 sm:px-12 sm:py-11 shadow-2xl xl:col-span-8"
+                className="soft-sheen-layer flex flex-col items-center justify-between rounded-[2.2rem] border px-5 py-8 sm:px-10 sm:py-10 shadow-2xl xl:col-span-8"
               >
                 {activeGame.isWheel ? (
-                  <div className="flex w-full max-w-4xl flex-col items-center justify-center py-4">
-                    <div
-                      style={{ color: singleGameTone }}
-                      className="mb-4 text-base sm:text-lg font-black"
-                    >
-                      الدور الحالي: {currentTeamLabel} • {statusNote}
+                  <div className="flex w-full max-w-4xl flex-col items-center justify-center">
+                    {/* الصف العلوي: الفريق اليمين في الأعلى يمين، والفريق اليسار في الأعلى يسار */}
+                    <div dir="ltr" className="mb-6 grid w-full grid-cols-2 gap-4">
+                      <div
+                        onClick={() => setActiveTeamIdx(0)}
+                        style={{
+                          borderColor: `${teamColors[0] || '#38bdf8'}90`,
+                          backgroundColor: `${teamColors[0] || '#38bdf8'}1f`,
+                        }}
+                        className={`cursor-pointer rounded-2xl border-2 px-4 py-3 text-center transition ${
+                          activeTeamIdx === 0 ? 'ring-2 ring-white' : 'opacity-90'
+                        }`}
+                      >
+                        <div className="text-xs font-bold text-slate-300">الفريق اليسار</div>
+                        <div
+                          style={{ color: teamColors[0] || '#38bdf8' }}
+                          className="text-lg sm:text-xl font-black"
+                        >
+                          {teamNames[0] || 'فريق 1'} • {scores[0] || 0}
+                        </div>
+                      </div>
+
+                      <div
+                        onClick={() => setActiveTeamIdx(1)}
+                        style={{
+                          borderColor: `${teamColors[1] || '#f59e0b'}90`,
+                          backgroundColor: `${teamColors[1] || '#f59e0b'}1f`,
+                        }}
+                        className={`cursor-pointer rounded-2xl border-2 px-4 py-3 text-center transition ${
+                          activeTeamIdx === 1 ? 'ring-2 ring-white' : 'opacity-90'
+                        }`}
+                      >
+                        <div className="text-xs font-bold text-slate-300">الفريق اليمين</div>
+                        <div
+                          style={{ color: teamColors[1] || '#f59e0b' }}
+                          className="text-lg sm:text-xl font-black"
+                        >
+                          {teamNames[1] || 'فريق 2'} • {scores[1] || 0}
+                        </div>
+                      </div>
                     </div>
 
-                    <div className="relative mb-6 flex h-72 w-72 sm:h-80 sm:w-80 items-center justify-center">
+                    {/* خانة إدخال الأسماء (حتى 50 اسماً) بضغط Enter */}
+                    <div className="mb-6 w-full max-w-2xl rounded-3xl border border-white/15 bg-black/30 p-4 sm:p-5">
+                      <div className="mb-2 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-300">
+                        <span>أضف اسم واضغط Enter ليدخل على العجلة</span>
+                        <span>
+                          {wheelNames.length} / {MAX_WHEEL_NAMES} اسم
+                        </span>
+                      </div>
+
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={newWheelName}
+                          onChange={(e) => setNewWheelName(e.target.value)}
+                          onKeyDown={handleWheelInputKeyDown}
+                          placeholder="اكتب الاسم واضغط Enter..."
+                          className="flex-1 rounded-2xl border border-white/15 bg-white/[0.07] px-4 py-3 text-center text-lg font-bold text-white placeholder:text-slate-400 focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleAddWheelName}
+                          style={{ backgroundColor: singleGameTone }}
+                          className="rounded-2xl px-6 py-3 text-base font-black text-slate-950 hover:opacity-95"
+                        >
+                          + إضافة
+                        </button>
+                      </div>
+
+                      {wheelNames.length > 0 && (
+                        <div className="mt-3 flex max-h-28 flex-wrap justify-center gap-2 overflow-y-auto">
+                          {wheelNames.map((nm, idx) => (
+                            <span
+                              key={`${nm}-${idx}`}
+                              style={{
+                                backgroundColor: `${
+                                  WHEEL_SLICE_COLORS[idx % WHEEL_SLICE_COLORS.length]
+                                }28`,
+                                borderColor: `${
+                                  WHEEL_SLICE_COLORS[idx % WHEEL_SLICE_COLORS.length]
+                                }88`,
+                              }}
+                              className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs sm:text-sm font-black text-white"
+                            >
+                              <span>{nm}</span>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveWheelName(idx)}
+                                className="text-rose-300 hover:text-rose-100"
+                                aria-label={`حذف ${nm}`}
+                              >
+                                ×
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* عجلة الحظ الكبيرة في منتصف الشاشة */}
+                    <div className="relative my-2 flex h-80 w-80 sm:h-96 sm:w-96 items-center justify-center">
+                      {/* مؤشر القراءة العلوي */}
+                      <div
+                        style={{ borderTopColor: '#ffffff' }}
+                        className="absolute -top-3 z-20 h-0 w-0 border-x-[16px] border-t-[28px] border-x-transparent drop-shadow-lg"
+                      />
+
                       <div
                         style={{
                           transform: `rotate(${wheelAngle}deg)`,
                           transition: wheelSpinning
-                            ? 'transform 2.8s cubic-bezier(0.16, 1, 0.3, 1)'
+                            ? 'transform 3s cubic-bezier(0.14, 0.92, 0.22, 1)'
                             : 'none',
-                          background: `conic-gradient(
-                            ${WHEEL_SEGMENTS[0].color} 0deg 60deg,
-                            ${WHEEL_SEGMENTS[1].color} 60deg 120deg,
-                            ${WHEEL_SEGMENTS[2].color} 120deg 180deg,
-                            ${WHEEL_SEGMENTS[3].color} 180deg 240deg,
-                            ${WHEEL_SEGMENTS[4].color} 240deg 300deg,
-                            ${WHEEL_SEGMENTS[5].color} 300deg 360deg
-                          )`,
-                          borderColor: '#ffffff',
                         }}
-                        className="h-full w-full rounded-full border-4 shadow-2xl"
-                      />
-                      <div className="absolute flex h-20 w-20 items-center justify-center rounded-full border-2 border-white bg-slate-950 text-lg font-black text-white shadow-lg">
+                        className="h-full w-full rounded-full shadow-2xl"
+                      >
+                        <svg viewBox="0 0 400 400" className="h-full w-full overflow-visible">
+                          {wheelNames.length === 0 ? (
+                            <circle
+                              cx="200"
+                              cy="200"
+                              r="192"
+                              fill="#1e293b"
+                              stroke="#ffffff"
+                              strokeWidth="5"
+                            />
+                          ) : (
+                            wheelNames.map((nm, idx) => {
+                              const count = wheelNames.length;
+                              const sliceDeg = 360 / count;
+                              const startAngle = idx * sliceDeg;
+                              const endAngle = startAngle + sliceDeg;
+                              const midAngle = startAngle + sliceDeg / 2;
+                              const fill = WHEEL_SLICE_COLORS[idx % WHEEL_SLICE_COLORS.length];
+                              const textRadius = count > 24 ? 132 : 122;
+                              const pos = polarToCartesian(200, 200, textRadius, midAngle);
+                              const fontSize =
+                                count > 32 ? 10 : count > 18 ? 13 : count > 10 ? 16 : 20;
+
+                              return (
+                                <g key={`${nm}-${idx}`}>
+                                  <path
+                                    d={describeSlicePath(200, 200, 192, startAngle, endAngle)}
+                                    fill={fill}
+                                    stroke="#060813"
+                                    strokeWidth="2.5"
+                                  />
+                                  <text
+                                    x={pos.x}
+                                    y={pos.y}
+                                    fill="#060813"
+                                    fontSize={fontSize}
+                                    fontWeight="900"
+                                    textAnchor="middle"
+                                    dominantBaseline="middle"
+                                    transform={`rotate(${midAngle - 90}, ${pos.x}, ${pos.y})`}
+                                  >
+                                    {nm.length > 11 ? `${nm.slice(0, 10)}…` : nm}
+                                  </text>
+                                </g>
+                              );
+                            })
+                          )}
+                          <circle
+                            cx="200"
+                            cy="200"
+                            r="192"
+                            fill="none"
+                            stroke="#ffffff"
+                            strokeWidth="6"
+                          />
+                        </svg>
+                      </div>
+
+                      <div className="pointer-events-none absolute z-10 flex h-24 w-24 items-center justify-center rounded-full border-4 border-white bg-slate-950 text-xl font-black text-white shadow-2xl">
                         AZ
                       </div>
                     </div>
 
-                    <div className="mb-6 rounded-2xl bg-white/[0.06] px-6 py-4 text-2xl sm:text-3xl font-black text-white">
-                      {wheelResult}
+                    <div className="mt-6 rounded-3xl border border-white/15 bg-white/[0.06] px-8 py-4 text-2xl sm:text-4xl font-black text-white">
+                      {wheelWinner ? `🎉 الفائز: ${wheelWinner}` : wheelResult}
                     </div>
 
                     <button
@@ -1120,7 +1367,7 @@ export default function HomePage() {
                       disabled={wheelSpinning}
                       onClick={handleSpinWheel}
                       style={{ backgroundColor: singleGameTone }}
-                      className="rounded-2xl px-10 py-4 text-xl sm:text-2xl font-black text-slate-950 shadow-lg transition hover:scale-[1.03] disabled:opacity-60"
+                      className="mt-6 rounded-2xl px-12 py-4 text-2xl font-black text-slate-950 shadow-xl transition hover:scale-[1.04] disabled:opacity-60"
                     >
                       {wheelSpinning ? 'جاري الدوران...' : '🎡 لف العجلة'}
                     </button>
@@ -1134,7 +1381,6 @@ export default function HomePage() {
                       الدور الحالي: {currentTeamLabel} • {statusNote}
                     </div>
 
-                    {/* خانة سؤال كبيرة وواضحة */}
                     <div className="mb-8 rounded-3xl border border-white/15 bg-black/30 px-6 py-8 sm:px-10 sm:py-10">
                       <h2 className="text-3xl sm:text-5xl font-black leading-relaxed text-white">
                         {currentQ.question}
@@ -1150,7 +1396,6 @@ export default function HomePage() {
                       </p>
                     )}
 
-                    {/* إجابات كبيرة وواضحة ومخلوطة المكان */}
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                       {displayedOptions.map((opt, idx) => {
                         const assignedIdx =
@@ -1307,7 +1552,7 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* العمود الجانبي: تعديل أسماء وألوان الفرق والنقاط */}
+              {/* العمود الجانبي: الفرق والنقاط */}
               <aside
                 style={{
                   backgroundColor: `${config.surfaceColor}f0`,
@@ -1485,48 +1730,51 @@ export default function HomePage() {
               </aside>
             </div>
 
-            <form
-              onSubmit={handleAddQuestion}
-              style={{
-                backgroundColor: `${config.surfaceColor}f0`,
-                borderColor: `${singleGameTone}2e`,
-              }}
-              className="w-full rounded-3xl border p-6 text-center"
-            >
-              <h3 className="mb-4 text-xl font-black text-white">
-                إضافة سؤال إلى «{activeGame.title}»
-              </h3>
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                <input
-                  type="text"
-                  placeholder="اكتب السؤال..."
-                  value={customQ}
-                  onChange={(e) => setCustomQ(e.target.value)}
-                  className="rounded-xl bg-white/[0.06] px-4 py-2.5 text-center text-base text-white"
-                />
-                <input
-                  type="text"
-                  placeholder="الخيارات مفصولة بفاصلة"
-                  value={customOpts}
-                  onChange={(e) => setCustomOpts(e.target.value)}
-                  className="rounded-xl bg-white/[0.06] px-4 py-2.5 text-center text-base text-white"
-                />
-                <input
-                  type="text"
-                  placeholder="الإجابة الصحيحة"
-                  value={customAns}
-                  onChange={(e) => setCustomAns(e.target.value)}
-                  className="rounded-xl bg-white/[0.06] px-4 py-2.5 text-center text-base text-white"
-                />
-              </div>
-              <button
-                type="submit"
-                style={{ backgroundColor: singleGameTone }}
-                className="mt-4 rounded-xl px-7 py-2.5 text-base font-black text-slate-950 hover:opacity-95"
+            {/* إخفاء خانة إضافة السؤال فقط في عجلة الحظ */}
+            {!activeGame.isWheel && (
+              <form
+                onSubmit={handleAddQuestion}
+                style={{
+                  backgroundColor: `${config.surfaceColor}f0`,
+                  borderColor: `${singleGameTone}2e`,
+                }}
+                className="w-full rounded-3xl border p-6 text-center"
               >
-                + إضافة وعرض السؤال
-              </button>
-            </form>
+                <h3 className="mb-4 text-xl font-black text-white">
+                  إضافة سؤال إلى «{activeGame.title}»
+                </h3>
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                  <input
+                    type="text"
+                    placeholder="اكتب السؤال..."
+                    value={customQ}
+                    onChange={(e) => setCustomQ(e.target.value)}
+                    className="rounded-xl bg-white/[0.06] px-4 py-2.5 text-center text-base text-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="الخيارات مفصولة بفاصلة"
+                    value={customOpts}
+                    onChange={(e) => setCustomOpts(e.target.value)}
+                    className="rounded-xl bg-white/[0.06] px-4 py-2.5 text-center text-base text-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="الإجابة الصحيحة"
+                    value={customAns}
+                    onChange={(e) => setCustomAns(e.target.value)}
+                    className="rounded-xl bg-white/[0.06] px-4 py-2.5 text-center text-base text-white"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  style={{ backgroundColor: singleGameTone }}
+                  className="mt-4 rounded-xl px-7 py-2.5 text-base font-black text-slate-950 hover:opacity-95"
+                >
+                  + إضافة وعرض السؤال
+                </button>
+              </form>
+            )}
           </section>
         )}
       </main>
