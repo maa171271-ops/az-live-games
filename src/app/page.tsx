@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 type WelcomeStep = 'intro' | 'welcome';
 type Stage = 'welcome' | 'games' | 'play';
 type TeamMode = 'solo' | 'two' | 'four';
+type DifficultyLevel = 'سهل' | 'صعب';
 type TopicKey =
   | 'cursed'
   | 'islamic'
@@ -25,6 +26,7 @@ interface FlagVisual {
 
 interface QuestionItem {
   id: string;
+  difficulty: DifficultyLevel;
   question: string;
   options: string[];
   answer: string;
@@ -65,8 +67,8 @@ interface BrandConfig {
   canvasColor: string;
 }
 
-const STORAGE_KEY = 'az_gamingz_v18_33games_flags_math_nodupe';
-const TARGET_QUESTIONS_PER_GAME = 100;
+const STORAGE_KEY = 'az_gamingz_v19_33x100_easy_hard_nodupe';
+const QUESTIONS_PER_GAME = 100;
 const MAX_WHEEL_NAMES = 50;
 
 const COLOR_THEMES: ColorTheme[] = [
@@ -146,6 +148,13 @@ const FLAGS_CATALOG: FlagVisual[] = [
   { code: 'JO', country: 'الأردن', topColor: '#0f172a', midColor: '#ffffff', botColor: '#16a34a', accentLabel: 'أسود وأبيض وأخضر ومثلث أحمر' },
   { code: 'MA', country: 'المغرب', topColor: '#dc2626', midColor: '#b91c1c', botColor: '#991b1b', accentLabel: 'أحمر ونجمة خماسية خضراء' },
   { code: 'TR', country: 'تركيا', topColor: '#dc2626', midColor: '#dc2626', botColor: '#b91c1c', accentLabel: 'هلال ونجمة بيضاء على أحمر' },
+  { code: 'IQ', country: 'العراق', topColor: '#dc2626', midColor: '#ffffff', botColor: '#0f172a', accentLabel: 'أحمر وأبيض وأسود وتكبير خطي' },
+  { code: 'SY', country: 'سوريا', topColor: '#dc2626', midColor: '#ffffff', botColor: '#0f172a', accentLabel: 'ألوان الوحدة العربية' },
+  { code: 'LB', country: 'لبنان', topColor: '#dc2626', midColor: '#ffffff', botColor: '#dc2626', accentLabel: 'شريطان أحمران وأرزة خضراء' },
+  { code: 'TN', country: 'تونس', topColor: '#dc2626', midColor: '#dc2626', botColor: '#b91c1c', accentLabel: 'أحمر ودائرة بيضاء بهلال ونجمة' },
+  { code: 'DZ', country: 'الجزائر', topColor: '#16a34a', midColor: '#16a34a', botColor: '#ffffff', accentLabel: 'أخضر وأبيض وهلال ونجمة حمراء' },
+  { code: 'OM', country: 'عُمان', topColor: '#ffffff', midColor: '#dc2626', botColor: '#16a34a', accentLabel: 'أبيض وأحمر وأخضر وشعار الخنجر' },
+  { code: 'BH', country: 'البحرين', topColor: '#ffffff', midColor: '#dc2626', botColor: '#dc2626', accentLabel: 'أبيض مسنن وأحمر' },
   { code: 'JP', country: 'اليابان', topColor: '#ffffff', midColor: '#ffffff', botColor: '#ffffff', accentLabel: 'قرص أحمر في المنتصف' },
   { code: 'BR', country: 'البرازيل', topColor: '#16a34a', midColor: '#facc15', botColor: '#1d4ed8', accentLabel: 'أخضر ومعين أصفر ودائرة زرقاء' },
   { code: 'FR', country: 'فرنسا', topColor: '#1d4ed8', midColor: '#ffffff', botColor: '#dc2626', accentLabel: 'أزرق وأبيض وأحمر' },
@@ -158,86 +167,72 @@ const FLAGS_CATALOG: FlagVisual[] = [
   { code: 'AR', country: 'الأرجنتين', topColor: '#38bdf8', midColor: '#ffffff', botColor: '#38bdf8', accentLabel: 'أزرق سماوي وأبيض وشمس ذهبية' },
 ];
 
-function buildFlagQuestions(): RawQuestion[] {
-  const list: RawQuestion[] = [];
-  for (let i = 0; i < FLAGS_CATALOG.length; i++) {
-    const f = FLAGS_CATALOG[i];
-    const distractors = FLAGS_CATALOG.filter((_, idx) => idx !== i);
-    const opts = [
-      f.country,
-      distractors[(i * 3) % distractors.length].country,
-      distractors[(i * 5 + 2) % distractors.length].country,
-      distractors[(i * 7 + 4) % distractors.length].country,
-    ];
-    list.push({
-      question: `علم أي دولة يظهر أمامك الآن؟`,
-      options: opts,
-      answer: f.country,
-      hint: f.accentLabel,
-      flagVisual: f,
-    });
-  }
-  return list;
-}
-
-const FLAGS_BANK: RawQuestion[] = buildFlagQuestions();
-
 const CURSED_BOX_QS: RawQuestion[] = [
   {
+    difficulty: 'سهل',
     question: 'أمامك 3 صناديق: صندوق ذهبي (+150)، صندوق فضي (+100)، وصندوق غامض (خصم -50). أي صندوق تختار في الجولة الأولى؟',
     options: ['الصندوق الذهبي الملكي', 'الصندوق الفضي اللامع', 'الصندوق الغامض', 'أفتح الصندوقين معاً'],
     answer: 'الصندوق الذهبي الملكي',
     hint: 'الذهب الملكي يمنح أعلى نقاط آمنة',
   },
   {
+    difficulty: 'سهل',
     question: 'في لغز الصندوق الغامض: صندوق كُتب عليه «الكنز هنا» وصندوق كُتب عليه «الصندوق الآخر غامض». أيهما يحمل المكافأة الآمنة؟',
     options: ['الصندوق الذي يحمل عبارة الكنز هنا', 'الصندوق الذي يحمل عبارة الآخر غامض', 'كلاهما غامض بالكامل', 'لا يوجد كنز في أي منهما'],
     answer: 'الصندوق الذي يحمل عبارة الكنز هنا',
     hint: 'اقرأ العبارة المباشرة بوضوح',
   },
   {
+    difficulty: 'صعب',
     question: 'إذا ظهر لك «ختم المفاجأة» في الصندوق الثالث، ما أفضل خطوة تكتيكية لفريقك؟',
     options: ['نقل النقاط للفريق الآمن ثم كسر الختم', 'فتح أربعة صناديق دفعة واحدة', 'تصفير النقاط عمداً', 'تجاهل الخيارات نهائياً'],
     answer: 'نقل النقاط للفريق الآمن ثم كسر الختم',
     hint: 'حافظ على رصيدك قبل المجازفة',
   },
   {
+    difficulty: 'سهل',
     question: 'صندوق مغلق يصدر صوت رنين فضي خفيف، بينما صندوق آخر يخرج منه دخان بنفسجي. أيهما يرمز للمفاجأة؟',
     options: ['الصندوق ذو الرنين الفضي', 'الصندوق ذو الدخان البنفسجي', 'كلاهما فارغ', 'الصندوق الخشبي القديم'],
     answer: 'الصندوق ذو الرنين الفضي',
     hint: 'الرنين الفضي علامة على المفاجأة اللامعة',
   },
   {
+    difficulty: 'سهل',
     question: 'في تحدي «المفتاح المفقود»: لديك 4 مفاتيح (أزرق، ذهبي، فضي، رمادي) والصندوق محاط بإطار ذهبي. أي مفتاح يطابقه؟',
     options: ['المفتاح الذهبي', 'المفتاح الأزرق', 'المفتاح الفضي', 'المفتاح الرمادي'],
     answer: 'المفتاح الذهبي',
     hint: 'اللون الذهبي يطابق الإطار الذهبي',
   },
   {
+    difficulty: 'صعب',
     question: 'إذا كان الصندوق يضاعف النقاط إذا فتحته في الجولة الثانية، فما قيمة 100 نقطة بعد المضاعفة؟',
     options: ['200 نقطة', '150 نقطة', '250 نقطة', '300 نقطة'],
     answer: '200 نقطة',
     hint: 'المضاعفة تعني الضرب في 2',
   },
   {
+    difficulty: 'صعب',
     question: 'صندوق عليه قفل مزدوج ومفتاح واحد فقط متاح، كيف تتصرف بحكمة؟',
     options: ['أختبر القفل الأول أولاً', 'أكسر الصندوق بقوة', 'أتركه للفريق المنافس', 'أبدله بصندوق فارغ'],
     answer: 'أختبر القفل الأول أولاً',
     hint: 'الخطوات المنظمة تحفظ النقاط',
   },
   {
+    difficulty: 'صعب',
     question: 'صندوق يظهر داخله رقم 300 ومؤشر خطر 20%، ما القرار الأفضل عند التقدم بفارق مريح؟',
     options: ['فتح الصندوق بحذر', 'الانسحاب من الجولة', 'مضاعفة الخطر بلا سبب', 'تغيير الفريق'],
     answer: 'فتح الصندوق بحذر',
     hint: 'احتمال النجاح أعلى بكثير من الخطر',
   },
   {
+    difficulty: 'سهل',
     question: 'ما معنى «بطاقة الحماية» في تحدي الصناديق؟',
     options: ['تمنع خصم النقاط في محاولة واحدة', 'تزيد النقاط ألف ضعف', 'تنهي اللعبة فوراً', 'تحذف جميع الخيارات'],
     answer: 'تمنع خصم النقاط في محاولة واحدة',
     hint: 'وظيفتها حماية رصيد الفريق',
   },
   {
+    difficulty: 'سهل',
     question: 'إذا كان الصندوق الأول يحتوي على 75 نقطة والثاني على 125 نقطة، فما مجموعهما؟',
     options: ['200 نقطة', '190 نقطة', '210 نقطة', '180 نقطة'],
     answer: '200 نقطة',
@@ -247,123 +242,143 @@ const CURSED_BOX_QS: RawQuestion[] = [
 
 const ISLAMIC_BANK: RawQuestion[] = [
   {
+    difficulty: 'سهل',
     question: 'ما هي أطول سورة في القرآن الكريم؟',
     options: ['سورة البقرة', 'سورة آل عمران', 'سورة النساء', 'سورة المائدة'],
     answer: 'سورة البقرة',
     hint: 'تقع في بداية المصحف الشريف',
   },
   {
+    difficulty: 'سهل',
     question: 'ما هي أقصر سورة في القرآن الكريم؟',
     options: ['سورة الكوثر', 'سورة الإخلاص', 'سورة الفلق', 'سورة الناس'],
     answer: 'سورة الكوثر',
     hint: 'تتكون من ثلاث آيات فقط',
   },
   {
+    difficulty: 'سهل',
     question: 'من هو الصحابي الذي لُقّب بـ «سيف الله المسلول»؟',
     options: ['خالد بن الوليد', 'عمر بن الخطاب', 'علي بن أبي طالب', 'سعد بن أبي وقاص'],
     answer: 'خالد بن الوليد',
     hint: 'قائد عسكري بارز في عهد النبوة والخلافة',
   },
   {
+    difficulty: 'سهل',
     question: 'كم عدد أركان الإسلام؟',
     options: ['5 أركان', '4 أركان', '6 أركان', '7 أركان'],
     answer: '5 أركان',
     hint: 'تبدأ بالشهادتين وتنتهي بالحج لمن استطاع',
   },
   {
+    difficulty: 'سهل',
     question: 'في أي شهر هجري أُنزل القرآن الكريم؟',
     options: ['شهر رمضان', 'شهر شوال', 'شهر رجب', 'شهر محرم'],
     answer: 'شهر رمضان',
     hint: 'شهر الصيام والقيام',
   },
   {
+    difficulty: 'سهل',
     question: 'ما هي السورة التي تُسمى «قلب القرآن»؟',
     options: ['سورة يس', 'سورة الملك', 'سورة الرحمن', 'سورة الكهف'],
     answer: 'سورة يس',
     hint: 'تبدأ بحرفي ياء وسين',
   },
   {
-    question: 'ما هي أول سورة في المصحف الشريف؟',
-    options: ['سورة الفاتحة', 'سورة البقرة', 'سورة الناس', 'سورة العلق'],
-    answer: 'سورة الفاتحة',
-    hint: 'تُسمى السبع المثاني',
+    difficulty: 'صعب',
+    question: 'كم عدد السور المكية في القرآن الكريم بحسب الترتيب المشهور؟',
+    options: ['86 سورة', '90 سورة', '78 سورة', '94 سورة'],
+    answer: '86 سورة',
+    hint: 'أغلب سور القرآن نزلت في مكة',
   },
   {
-    question: 'كم عدد الصلوات المفروضة في اليوم والليلة؟',
-    options: ['5 صلوات', '3 صلوات', '6 صلوات', '4 صلوات'],
-    answer: '5 صلوات',
-    hint: 'الفجر والظهر والعصر والمغرب والعشاء',
+    difficulty: 'صعب',
+    question: 'من هو الصحابي الذي لُقّب بـ «ذي النورين»؟',
+    options: ['عثمان بن عفان', 'علي بن أبي طالب', 'الزبير بن العوام', 'طلحة بن عبيد الله'],
+    answer: 'عثمان بن عفان',
+    hint: 'تزوج ابنتي النبي ﷺ رقية وأم كلثوم',
   },
   {
-    question: 'ما اسم الغار الذي كان النبي ﷺ يتعبد فيه قبل البعثة؟',
-    options: ['غار حراء', 'غار ثور', 'غار أحد', 'غار بدر'],
-    answer: 'غار حراء',
-    hint: 'يقع في جبل النور بمكة المكرمة',
+    difficulty: 'صعب',
+    question: 'ما هي السورة التي تخلو من حرف الميم؟',
+    options: ['سورة الكوثر', 'سورة الإخلاص', 'سورة الفلق', 'سورة المسد'],
+    answer: 'سورة الكوثر',
+    hint: 'أقصر سور القرآن الكريم',
   },
   {
-    question: 'من هو أول الخلفاء الراشدين؟',
-    options: ['أبو بكر الصديق', 'عمر بن الخطاب', 'عثمان بن عفان', 'علي بن أبي طالب'],
-    answer: 'أبو بكر الصديق',
-    hint: 'صاحب النبي ﷺ في الهجرة',
+    difficulty: 'صعب',
+    question: 'في أي سنة هجرية فُرض صيام رمضان؟',
+    options: ['السنة الثانية للهجرة', 'السنة الأولى للهجرة', 'السنة الثالثة للهجرة', 'السنة الرابعة للهجرة'],
+    answer: 'السنة الثانية للهجرة',
+    hint: 'نفس السنة التي وقعت فيها غزوة بدر الكبرى',
   },
 ];
 
 const CELEBS_BANK: RawQuestion[] = [
   {
+    difficulty: 'سهل',
     question: 'ما هو اللقب الفني الشهير للفنان عادل إمام؟',
     options: ['الزعيم', 'الإمبراطور', 'الفتى الأسمر', 'الأستاذ'],
     answer: 'الزعيم',
     hint: 'ارتبط بالعديد من المسرحيات والأفلام الكوميدية الشهيرة',
   },
   {
+    difficulty: 'سهل',
     question: 'من هي المطربة التي عُرفت بلقب «كوكب الشرق»؟',
     options: ['أم كلثوم', 'فيروز', 'صباح', 'وردة الجزائرية'],
     answer: 'أم كلثوم',
     hint: 'من أبرز رموز الغناء العربي الكلاسيكي',
   },
   {
+    difficulty: 'سهل',
     question: 'من هو اللاعب العربي الملقب بـ «الفخر العربي» في الدوري الإنجليزي؟',
     options: ['محمد صلاح', 'رياض محرز', 'أشرف حكيمي', 'سالم الدوسري'],
     answer: 'محمد صلاح',
     hint: 'تألق بقميص ليفربول وحقق بطولات كبرى',
   },
   {
+    difficulty: 'سهل',
     question: 'من هي المطربة اللبنانية الملقبة بـ «جارة القمر»؟',
     options: ['فيروز', 'نانسي عجرم', 'إليسا', 'كارول سماحة'],
     answer: 'فيروز',
     hint: 'لها أغانٍ صباحية خالدة في المكتبة العربية',
   },
   {
+    difficulty: 'سهل',
     question: 'ما هو اللقب الشهير للنجم الأرجنتيني ليونيل ميسي؟',
     options: ['البرغوث', 'الظاهرة', 'القيصر', 'الماتادور'],
     answer: 'البرغوث',
     hint: 'اشتهر بمهاراته السريعة ومراوغاته الدقيقة',
   },
   {
+    difficulty: 'صعب',
     question: 'ما هو اللقب المعروف به النجم البرازيلي رونالدو نازاريو؟',
     options: ['الظاهرة', 'الجوهرة السوداء', 'الملك', 'الرسام'],
     answer: 'الظاهرة',
     hint: 'تألق مع منتخب البرازيل وكبرى الأندية الأوروبية',
   },
   {
+    difficulty: 'صعب',
     question: 'من هو اللاعب البرازيلي الملقب بـ «الجوهرة السوداء»؟',
     options: ['بيليه', 'نيمار', 'رونالدينيو', 'كاكا'],
     answer: 'بيليه',
     hint: 'توج بكأس العالم ثلاث مرات مع البرازيل',
   },
   {
+    difficulty: 'صعب',
     question: 'ما هو اللقب الشهير للأسطورة الألمانية فرانز بيكنباور؟',
     options: ['القيصر', 'العنكبوت', 'الذئب', 'الساحر'],
     answer: 'القيصر',
     hint: 'من أشهر المدافعين في تاريخ كرة القدم',
   },
   {
+    difficulty: 'صعب',
     question: 'من هو الفنان المصري الملقب بـ «الفتى الأسمر»؟',
     options: ['أحمد زكي', 'رشدي أباظة', 'فريد شوقي', 'محمود ياسين'],
     answer: 'أحمد زكي',
     hint: 'قدم أدواراً سينمائية خالدة ومتنوعة',
   },
   {
+    difficulty: 'صعب',
     question: 'من هو الممثل المصري الملقب بـ «وحش الشاشة»؟',
     options: ['فريد شوقي', 'حسين فهمي', 'نور الشريف', 'عادل أدهم'],
     answer: 'فريد شوقي',
@@ -373,60 +388,70 @@ const CELEBS_BANK: RawQuestion[] = [
 
 const RIDDLES_BANK: RawQuestion[] = [
   {
+    difficulty: 'سهل',
     question: 'ما هو الشيء الذي يكتب ولا يقرأ؟',
     options: ['القلم', 'الكتاب', 'الدفتر', 'السبورة'],
     answer: 'القلم',
     hint: 'نستخدمه للكتابة بالحبر أو الرصاص',
   },
   {
+    difficulty: 'سهل',
     question: 'شيء له أسنان ولا يعض، فما هو؟',
     options: ['المشط', 'المنشار', 'المفتاح', 'المقص'],
     answer: 'المشط',
     hint: 'نستخدمه لتصفيف الشعر',
   },
   {
+    difficulty: 'سهل',
     question: 'ما هو الشيء الذي كلما زاد نقص؟',
     options: ['العمر', 'الماء', 'الرصيد', 'الظل'],
     answer: 'العمر',
     hint: 'يمضي مع مرور السنوات',
   },
   {
+    difficulty: 'سهل',
     question: 'ما هو البيت الذي ليس فيه أبواب ولا نوافذ؟',
     options: ['بيت الشعر', 'بيت النمل', 'بيت العنكبوت', 'بيت الطير'],
     answer: 'بيت الشعر',
     hint: 'يُقال في الأدب والبلاغة',
   },
   {
+    difficulty: 'سهل',
     question: 'ما هو الشيء الذي يمشي بلا أرجل ويدخل الأذنين بلا استئذان؟',
     options: ['الصوت', 'الهواء', 'الضوء', 'الخيال'],
     answer: 'الصوت',
     hint: 'نسمعه ولا نراه',
   },
   {
+    difficulty: 'صعب',
     question: 'له رقبة وليس له رأس، فما هو؟',
     options: ['الزجاجة', 'القميص', 'السلم', 'الكوب'],
     answer: 'الزجاجة',
     hint: 'نضع فيها السوائل أو الماء',
   },
   {
+    difficulty: 'صعب',
     question: 'ما هو الشيء الذي له عين ولا يرى؟',
     options: ['الإبرة', 'الساعة', 'المرآة', 'النافذة'],
     answer: 'الإبرة',
     hint: 'تُستخدم في الخياطة',
   },
   {
+    difficulty: 'صعب',
     question: 'ما هو الشيء الذي يبدأ بحرف الميم وينتهي بحرف الميم وهو في السماء؟',
     options: ['نجم', 'قمر', 'غيم', 'برق'],
     answer: 'قمر',
     hint: 'يضيء في الليل',
   },
   {
+    difficulty: 'صعب',
     question: 'شيء كلما أخذت منه كبر، فما هو؟',
     options: ['الحفرة', 'البالون', 'النار', 'الجبل'],
     answer: 'الحفرة',
     hint: 'كلما حفرت أكثر زاد حجمها',
   },
   {
+    difficulty: 'صعب',
     question: 'ما هو الشهر الميلادي الذي إذا حذفت أول حرف منه أصبح فاكهة؟',
     options: ['تموز', 'مارس', 'أبريل', 'يونيو'],
     answer: 'تموز',
@@ -436,127 +461,147 @@ const RIDDLES_BANK: RawQuestion[] = [
 
 const NUMBERS_BANK: RawQuestion[] = [
   {
+    difficulty: 'سهل',
     question: 'ما هو ناتج (15 × 4) + 10؟',
     options: ['70', '60', '75', '80'],
     answer: '70',
     hint: '15 × 4 يساوي 60 ثم أضف 10',
   },
   {
+    difficulty: 'سهل',
     question: 'ما هو الرقم التالي في المتتابعة: 5، 10، 20، 40، ...؟',
     options: ['80', '60', '50', '100'],
     answer: '80',
     hint: 'نضرب كل عدد في 2',
   },
   {
+    difficulty: 'سهل',
     question: 'كم دقيقة في ثلاث ساعات؟',
     options: ['180 دقيقة', '120 دقيقة', '150 دقيقة', '240 دقيقة'],
     answer: '180 دقيقة',
     hint: 'الساعة الواحدة تساوي 60 دقيقة',
   },
   {
+    difficulty: 'سهل',
     question: 'إذا كان معك 500 نقطة وأعطيت فريقاً 175 نقطة، كم يتبقى معك؟',
     options: ['325 نقطة', '375 نقطة', '275 نقطة', '350 نقطة'],
     answer: '325 نقطة',
     hint: 'اطرح 175 من 500',
   },
   {
+    difficulty: 'سهل',
     question: 'ما هو ناتج 12 × 12؟',
     options: ['144', '124', '132', '156'],
     answer: '144',
     hint: '12 ضرب 10 يساوي 120 ثم أضف 24',
   },
   {
-    question: 'ما هو العدد الذي إذا أضفت إليه 25 أصبح 100؟',
-    options: ['75', '65', '85', '55'],
-    answer: '75',
-    hint: '100 ناقص 25 يساوي 75',
+    difficulty: 'صعب',
+    question: 'معدل حسابي: إذا أنجز فريق 24 نقطة في الساعة الأولى و36 نقطة في الساعة الثانية، فما المعدل بالساعة؟',
+    options: ['30 نقطة/ساعة', '28 نقطة/ساعة', '32 نقطة/ساعة', '35 نقطة/ساعة'],
+    answer: '30 نقطة/ساعة',
+    hint: 'المجموع 60 مقسوماً على ساعتين يساوي 30',
   },
   {
-    question: 'ما هو متوسط الأرقام: 10، 20، 30؟',
-    options: ['20', '15', '25', '30'],
-    answer: '20',
-    hint: 'المجموع 60 مقسوماً على 3 يساوي 20',
+    difficulty: 'صعب',
+    question: 'معدل سرعة: سيارة تقطع 180 كم خلال 3 ساعات، ما معدل سرعتها في الساعة الواحدة؟',
+    options: ['60 كم/ساعة', '55 كم/ساعة', '65 كم/ساعة', '70 كم/ساعة'],
+    answer: '60 كم/ساعة',
+    hint: 'اقسم 180 على 3',
   },
   {
-    question: 'ما هو ناتج (100 ÷ 4) + 25؟',
-    options: ['50', '45', '55', '60'],
-    answer: '50',
-    hint: '100 ÷ 4 يساوي 25 ثم أضف 25',
+    difficulty: 'صعب',
+    question: 'معدل إنتاج: مصنع ينتج 450 قطعة في 5 أيام بمعدل ثابت، كم ينتج في اليوم الواحد؟',
+    options: ['90 قطعة/يوم', '80 قطعة/يوم', '95 قطعة/يوم', '100 قطعة/يوم'],
+    answer: '90 قطعة/يوم',
+    hint: 'اقسم 450 على 5',
   },
   {
-    question: 'كم يساوي 25% من 200؟',
-    options: ['50', '25', '75', '100'],
-    answer: '50',
-    hint: 'ربع العدد 200 هو 50',
+    difficulty: 'صعب',
+    question: 'معدل حسابي: ما متوسط الأعداد 15 و25 و35؟',
+    options: ['25', '20', '30', '28'],
+    answer: '25',
+    hint: 'المجموع 75 مقسوماً على 3 يساوي 25',
   },
   {
-    question: 'ما هو ناتج (9 × 8) - 12؟',
-    options: ['60', '64', '58', '72'],
-    answer: '60',
-    hint: '9 × 8 يساوي 72 ثم اطرح 12',
+    difficulty: 'صعب',
+    question: 'معدل زيادة: إذا ارتفع المعدل من 40 إلى 60 ثم أضفنا 20، فما المجموع الكلي؟',
+    options: ['120', '100', '110', '130'],
+    answer: '120',
+    hint: '40 + 60 + 20 = 120',
   },
 ];
 
 const GENERAL_BANK: RawQuestion[] = [
   {
+    difficulty: 'سهل',
     question: 'ما هي أكبر قارة في العالم من حيث المساحة؟',
     options: ['آسيا', 'إفريقيا', 'أوروبا', 'أمريكا الشمالية'],
     answer: 'آسيا',
     hint: 'تضم أكبر دول العالم مساحة وسكاناً',
   },
   {
+    difficulty: 'سهل',
     question: 'ما هو أسرع حيوان بري؟',
     options: ['الفهد', 'الحصان', 'الغزال', 'الأسد'],
     answer: 'الفهد',
     hint: 'يُعرف بسرعته الخاطفة في الانطلاق',
   },
   {
+    difficulty: 'سهل',
     question: 'كم عدد أيام السنة الكبيسة؟',
     options: ['366 يوماً', '365 يوماً', '364 يوماً', '360 يوماً'],
     answer: '366 يوماً',
     hint: 'يزيد فيها شهر فبراير يوماً واحداً',
   },
   {
+    difficulty: 'سهل',
     question: 'ما هي عاصمة المملكة العربية السعودية؟',
     options: ['الرياض', 'جدة', 'مكة المكرمة', 'الدمام'],
     answer: 'الرياض',
     hint: 'تقع في قلب نجد وسط المملكة',
   },
   {
+    difficulty: 'سهل',
     question: 'ما هو أطول نهر في العالم؟',
     options: ['نهر النيل', 'نهر الأمازون', 'نهر الفرات', 'نهر الدانوب'],
     answer: 'نهر النيل',
     hint: 'يجري في شمال شرق قارة إفريقيا',
   },
   {
-    question: 'ما هو الكوكب المعروف بـ «الكوكب الأحمر»؟',
-    options: ['المريخ', 'المشتري', 'زحل', 'عطارد'],
-    answer: 'المريخ',
-    hint: 'يتميز بلونه المائل للحمرة بسبب أكسيد الحديد',
+    difficulty: 'صعب',
+    question: 'ما هو أصغر كوكب في المجموعة الشمسية؟',
+    options: ['عطارد', 'المريخ', 'بلوتو', 'الزهرة'],
+    answer: 'عطارد',
+    hint: 'الأقرب إلى الشمس',
   },
   {
-    question: 'ما هو أكبر محيط في العالم؟',
-    options: ['المحيط الهادئ', 'المحيط الأطلسي', 'المحيط الهندي', 'المحيط المتجمد'],
-    answer: 'المحيط الهادئ',
-    hint: 'يغطي مساحة واسعة جداً بين آسيا والأمريكتين',
-  },
-  {
-    question: 'ما هو الغاز الأكثر وفرة في الغلاف الجوي للأرض؟',
-    options: ['النيتروجين', 'الأكسجين', 'ثاني أكسيد الكربون', 'الهيليوم'],
-    answer: 'النيتروجين',
-    hint: 'يشكل حوالي 78% من الهواء',
-  },
-  {
-    question: 'كم عدد ألوان قوس المطر الأساسية الشائعة؟',
-    options: ['7 ألوان', '5 ألوان', '6 ألوان', '8 ألوان'],
-    answer: '7 ألوان',
-    hint: 'تبدأ بالأحمر وتنتهي بالبنفسجي',
-  },
-  {
+    difficulty: 'صعب',
     question: 'ما هي أعمق نقطة في محيطات الأرض؟',
     options: ['خندق ماريانا', 'خندق جاوة', 'خندق بورتوريكو', 'خندق تونغا'],
     answer: 'خندق ماريانا',
     hint: 'يقع في المحيط الهادئ',
+  },
+  {
+    difficulty: 'صعب',
+    question: 'ما هو العنصر الكيميائي الذي رمزه AU في الجدول الدوري؟',
+    options: ['الذهب', 'الفضة', 'الألومنيوم', 'النحاس'],
+    answer: 'الذهب',
+    hint: 'معدن نفيس أصفر اللون',
+  },
+  {
+    difficulty: 'صعب',
+    question: 'كم عدد العظام في جسم الإنسان البالغ تقريباً؟',
+    options: ['206 عظمة', '196 عظمة', '216 عظمة', '186 عظمة'],
+    answer: '206 عظمة',
+    hint: 'أكثر من مئتي عظمة بقليل',
+  },
+  {
+    difficulty: 'صعب',
+    question: 'ما هي الدولة التي تمتلك أكبر عدد من الجزر في العالم؟',
+    options: ['السويد', 'إندونيسيا', 'الفلبين', 'النرويج'],
+    answer: 'السويد',
+    hint: 'تقع في شمال أوروبا',
   },
 ];
 
@@ -598,8 +643,6 @@ const GAMES: GameItem[] = [
 
 function getBaseBankForTopic(topic: TopicKey): RawQuestion[] {
   switch (topic) {
-    case 'flags':
-      return FLAGS_BANK;
     case 'cursed':
       return CURSED_BOX_QS;
     case 'islamic':
@@ -610,76 +653,85 @@ function getBaseBankForTopic(topic: TopicKey): RawQuestion[] {
       return RIDDLES_BANK;
     case 'numbers':
       return NUMBERS_BANK;
+    case 'flags':
     case 'general':
     default:
       return GENERAL_BANK;
   }
 }
 
-function buildQuestionSetForGame(game: GameItem, gameIdx: number): QuestionItem[] {
-  const base = getBaseBankForTopic(game.topic);
+function build100QuestionsForGame(game: GameItem, gameIdx: number): QuestionItem[] {
   const result: QuestionItem[] = [];
+  const base = getBaseBankForTopic(game.topic);
 
-  for (let i = 0; i < TARGET_QUESTIONS_PER_GAME; i++) {
-    const src = base[i % base.length];
-    const cycle = Math.floor(i / base.length) + 1;
+  for (let i = 0; i < QUESTIONS_PER_GAME; i++) {
+    const difficulty: DifficultyLevel = i % 2 === 0 ? 'سهل' : 'صعب';
+
+    if (game.topic === 'flags') {
+      const flag = FLAGS_CATALOG[i % FLAGS_CATALOG.length];
+      const distractors = FLAGS_CATALOG.filter((item) => item.country !== flag.country);
+      const opts = [
+        flag.country,
+        distractors[(i * 3 + 1) % distractors.length].country,
+        distractors[(i * 5 + 2) % distractors.length].country,
+        distractors[(i * 7 + 4) % distractors.length].country,
+      ];
+      result.push({
+        id: `${game.id}-q-${i + 1}`,
+        difficulty: i < 12 ? 'سهل' : 'صعب',
+        question: `علم أي دولة يظهر أمامك الآن؟`,
+        options: opts,
+        answer: flag.country,
+        hint: flag.accentLabel,
+        flagVisual: flag,
+      });
+      continue;
+    }
 
     if (game.topic === 'numbers') {
-      const rateA = 12 + ((gameIdx * 3 + i) % 18);
-      const rateB = 18 + ((gameIdx * 5 + i * 2) % 22);
-      const hours = 2 + (cycle % 5);
-      const avgResult = Math.round((rateA + rateB) / 2);
-      const sumRate = rateA * hours + rateB;
+      const a = 6 + ((gameIdx * 3 + i * 2) % 24);
+      const b = 4 + ((gameIdx * 5 + i * 3) % 19);
+      const rateHours = 2 + (i % 6);
 
-      if (i % 2 === 0) {
-        const ans = `${avgResult}`;
+      if (difficulty === 'سهل') {
+        const sumAns = a + b;
         result.push({
           id: `${game.id}-q-${i + 1}`,
-          question: `معدل حسابي: ما متوسط المعدلين ${rateA} و ${rateB}؟`,
-          options: [ans, `${avgResult + 4}`, `${Math.max(1, avgResult - 3)}`, `${avgResult + 8}`],
-          answer: ans,
-          hint: `اجمع ${rateA} + ${rateB} ثم اقسم على 2`,
+          difficulty: 'سهل',
+          question: `ما ناتج الجمع المباشر: ${a} + ${b}؟`,
+          options: [`${sumAns}`, `${sumAns + 5}`, `${Math.max(1, sumAns - 4)}`, `${sumAns + 9}`],
+          answer: `${sumAns}`,
+          hint: `اجمع ${a} مع ${b}`,
         });
       } else {
-        const ans = `${sumRate}`;
+        const rateAns = Math.round(((a * rateHours) + b) / rateHours);
+        const totalVal = a * rateHours + b;
         result.push({
           id: `${game.id}-q-${i + 1}`,
-          question: `معدل إنتاج: إذا كان المعدل ${rateA} لمدة ${hours} ساعات، ثم أضفنا ${rateB}، فما المجموع؟`,
-          options: [ans, `${sumRate + 12}`, `${Math.max(1, sumRate - 10)}`, `${sumRate + 20}`],
-          answer: ans,
-          hint: `اضرب ${rateA} × ${hours} ثم أضف ${rateB}`,
+          difficulty: 'صعب',
+          question: `معدل حسابي: إذا كان المجموع ${totalVal} موزّعاً على ${rateHours} ساعات مع إضافة ${b}، فاحسب المعدل بدقة؟`,
+          options: [`${rateAns}`, `${rateAns + 6}`, `${Math.max(1, rateAns - 5)}`, `${rateAns + 11}`],
+          answer: `${rateAns}`,
+          hint: `احسب المعدل من خلال القسمة على ${rateHours}`,
         });
       }
       continue;
     }
 
-    if (game.topic === 'flags' && src.flagVisual) {
-      const f = src.flagVisual;
-      const distractors = FLAGS_CATALOG.filter((item) => item.country !== f.country);
-      const opts = [
-        f.country,
-        distractors[(i + 1) % distractors.length].country,
-        distractors[(i + 4) % distractors.length].country,
-        distractors[(i + 7) % distractors.length].country,
-      ];
-      result.push({
-        id: `${game.id}-q-${i + 1}`,
-        question: src.question,
-        options: opts,
-        answer: f.country,
-        hint: f.accentLabel,
-        flagVisual: f,
-      });
-      continue;
-    }
+    const src = base[i % base.length];
+    const variantNum = Math.floor(i / base.length) + 1;
+    const questionText =
+      variantNum === 1
+        ? src.question
+        : `${src.question} (نسخة ${variantNum})`;
 
     result.push({
       id: `${game.id}-q-${i + 1}`,
-      question: src.question,
+      difficulty,
+      question: questionText,
       options: [...src.options],
       answer: src.answer,
       hint: src.hint,
-      flagVisual: src.flagVisual,
     });
   }
 
@@ -853,7 +905,7 @@ export default function HomePage() {
   }, [activeGame.id]);
 
   const fullGameQuestions = useMemo(() => {
-    const built = buildQuestionSetForGame(activeGame, gameNumber);
+    const built = build100QuestionsForGame(activeGame, gameNumber);
     return [...built, ...(addedQs[activeGame.id] || [])];
   }, [activeGame, gameNumber, addedQs]);
 
@@ -939,7 +991,7 @@ export default function HomePage() {
     setPickedOption(null);
     setShowAnswer(false);
     setShowHint(false);
-    setStatusNote('تمت إعادة ضبط السجل وخلط الأسئلة');
+    setStatusNote('تمت إعادة ضبط السجل وخلط 100 سؤال');
   };
 
   const displayedOptions = useMemo(() => {
@@ -983,7 +1035,7 @@ export default function HomePage() {
     const targetGame = GAMES.find((g) => g.id === id) || GAMES[0];
     const targetIdx = GAMES.findIndex((g) => g.id === targetGame.id);
     const pool = [
-      ...buildQuestionSetForGame(targetGame, targetIdx >= 0 ? targetIdx + 1 : 1),
+      ...build100QuestionsForGame(targetGame, targetIdx >= 0 ? targetIdx + 1 : 1),
       ...(addedQs[targetGame.id] || []),
     ];
 
@@ -1136,6 +1188,7 @@ export default function HomePage() {
     const validOpts = opts.length >= 2 ? opts : ['نعم', 'لا', 'خيار 3', 'خيار 4'];
     const created: QuestionItem = {
       id: `${activeGame.id}-custom-${Date.now()}`,
+      difficulty: 'سهل',
       question: customQ.trim(),
       options: validOpts,
       answer: customAns.trim() || validOpts[0],
@@ -1304,7 +1357,7 @@ export default function HomePage() {
                   }}
                   className="mb-6 rounded-full border px-5 py-1.5 text-xs sm:text-sm font-black tracking-wider text-slate-200"
                 >
-                  LIVE ARENA • 33 GAMES EDITION
+                  LIVE ARENA • 33 GAMES • 100 QUESTIONS EACH
                 </div>
 
                 <div className="mb-12 text-5xl sm:text-7xl font-black tracking-wider">
@@ -1412,7 +1465,7 @@ export default function HomePage() {
                   قاعة الألعاب
                 </h1>
                 <p className="mt-1 text-sm font-bold text-slate-300">
-                  33 لعبة جاهزة للبث
+                  33 لعبة • 100 سؤال لكل لعبة
                 </p>
               </div>
 
@@ -1492,7 +1545,7 @@ export default function HomePage() {
                       style={{ color: config.primaryColor }}
                       className="mt-1.5 text-base font-black"
                     >
-                      {game.reward}
+                      {game.reward} • 100 سؤال
                     </div>
                     <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
                       {game.description}
@@ -1538,8 +1591,17 @@ export default function HomePage() {
                     <span className="rounded-xl bg-white/[0.06] px-3.5 py-1 text-xs sm:text-sm font-bold text-slate-200">
                       سؤال {(qIndex % questionsList.length) + 1} / {questionsList.length}
                     </span>
-                    <span className="rounded-xl bg-emerald-500/15 px-3 py-1 text-xs font-black text-emerald-300">
-                      مكتشف: {seenCountForActiveGame} / {fullGameQuestions.length}
+                    <span
+                      className={`rounded-xl px-3 py-1 text-xs font-black ${
+                        currentQ.difficulty === 'صعب'
+                          ? 'bg-rose-500/20 text-rose-200'
+                          : 'bg-emerald-500/20 text-emerald-200'
+                      }`}
+                    >
+                      المستوى: {currentQ.difficulty}
+                    </span>
+                    <span className="rounded-xl bg-sky-500/15 px-3 py-1 text-xs font-black text-sky-200">
+                      ظهرت سابقاً: {seenCountForActiveGame} / {fullGameQuestions.length}
                     </span>
                   </>
                 )}
@@ -1952,7 +2014,7 @@ export default function HomePage() {
                         onClick={resetSeenAndReshuffle}
                         className="rounded-2xl bg-white/[0.06] px-4 py-3.5 text-sm font-black text-slate-200 hover:bg-white/[0.12]"
                       >
-                        ↻ إعادة دورة الأسئلة
+                        ↻ إعادة دورة 100 سؤال
                       </button>
                       <button
                         type="button"
