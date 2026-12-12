@@ -47,7 +47,7 @@ interface BrandConfig {
   canvasColor: string;
 }
 
-const STORAGE_KEY = 'az_gamingz_v14_wheel_names_center';
+const STORAGE_KEY = 'az_gamingz_v15_clean_options_custom_points';
 const MAX_WHEEL_NAMES = 50;
 
 const COLOR_THEMES: ColorTheme[] = [
@@ -101,7 +101,7 @@ const DEFAULT_CONFIG: BrandConfig = {
   canvasColor: COLOR_THEMES[1].canvas,
 };
 
-const INITIAL_TEAMS = ['فريق 1', 'فريق 2', 'فريق 3', 'فريق 4'];
+const INITIAL_TEAMS = ['فريق يمين', 'فريق يسار', 'فريق 3', 'فريق 4'];
 const TEAM_PALETTE = ['#38bdf8', '#f59e0b', '#34d399', '#f472b6'];
 
 const DEFAULT_WHEEL_NAMES = ['فهد', 'سارة', 'عمر', 'نورة', 'زياد', 'ليان'];
@@ -457,13 +457,8 @@ export default function HomePage() {
   const [autoScoreOnPick, setAutoScoreOnPick] = useState<boolean>(true);
   const [teamNames, setTeamNames] = useState<string[]>(INITIAL_TEAMS);
   const [teamColors, setTeamColors] = useState<string[]>(TEAM_PALETTE);
-  const [optionTeamMap, setOptionTeamMap] = useState<Record<number, number>>({
-    0: 0,
-    1: 1,
-    2: 0,
-    3: 1,
-  });
   const [scores, setScores] = useState<number[]>([0, 0, 0, 0]);
+  const [customDeltaInput, setCustomDeltaInput] = useState<string[]>(['100', '100', '100', '100']);
   const [soloScore, setSoloScore] = useState<number>(0);
 
   const [qIndex, setQIndex] = useState<number>(0);
@@ -472,7 +467,6 @@ export default function HomePage() {
   const [showAnswer, setShowAnswer] = useState<boolean>(false);
   const [showHint, setShowHint] = useState<boolean>(false);
 
-  // عجلة الحظ بأسماء المشاركين (حتى 50 اسماً)
   const [wheelNames, setWheelNames] = useState<string[]>(DEFAULT_WHEEL_NAMES);
   const [newWheelName, setNewWheelName] = useState<string>('');
   const [wheelAngle, setWheelAngle] = useState<number>(0);
@@ -623,6 +617,15 @@ export default function HomePage() {
     setScores((prev) => prev.map((v, i) => (i === index ? v + delta : v)));
   };
 
+  const applyCustomDelta = (teamIndex: number) => {
+    const parsed = Number(customDeltaInput[teamIndex]);
+    if (!Number.isFinite(parsed) || parsed === 0) return;
+    setActiveTeamIdx(teamIndex);
+    addScore(teamIndex, parsed);
+    const label = teamNames[teamIndex] || (teamIndex === 0 ? 'فريق يمين' : 'فريق يسار');
+    setStatusNote(`${parsed > 0 ? `+${parsed}` : parsed} لـ ${label}`);
+  };
+
   const handleAddWheelName = () => {
     const trimmed = newWheelName.trim();
     if (!trimmed) return;
@@ -663,7 +666,6 @@ export default function HomePage() {
     const chosenIdx = Math.floor(Math.random() * count);
     const chosenName = wheelNames[chosenIdx];
 
-    // محاذاة مركز الشريحة المختارة مع المؤشر العلوي (0 درجة)
     const sliceCenter = chosenIdx * sliceDeg + sliceDeg / 2;
     const normalizedCurrent = ((wheelAngle % 360) + 360) % 360;
     const desiredFinal = (360 - sliceCenter + 360) % 360;
@@ -680,41 +682,21 @@ export default function HomePage() {
     }, 3000);
   };
 
-  const handleSelectOption = (opt: string, optIdx: number) => {
-    const assignedTeamIdx =
-      teamMode === 'solo'
-        ? 0
-        : (optionTeamMap[optIdx] ?? activeTeamIdx) % Math.max(1, teamCount);
-
-    if (teamMode !== 'solo') {
-      setActiveTeamIdx(assignedTeamIdx);
-    }
-
+  const handleSelectOption = (opt: string) => {
     if (pickedOption === opt) return;
     setPickedOption(opt);
     const correct = opt === currentQ.answer;
 
     if (autoScoreOnPick && pickedOption === null) {
       if (correct) {
-        addScore(assignedTeamIdx, 100);
+        addScore(activeTeamIdx, 100);
         setStatusNote(
-          teamMode === 'solo'
-            ? '+100 نقطة صحيحة'
-            : `+100 لـ ${teamNames[assignedTeamIdx] || `فريق ${assignedTeamIdx + 1}`}`
+          teamMode === 'solo' ? '+100 نقطة صحيحة' : `+100 لـ ${currentTeamLabel}`
         );
       } else {
         setStatusNote('إجابة خاطئة');
       }
     }
-  };
-
-  const cycleOptionTeam = (optIdx: number) => {
-    if (teamMode === 'solo') return;
-    const count = Math.max(1, teamCount);
-    setOptionTeamMap((prev) => ({
-      ...prev,
-      [optIdx]: ((prev[optIdx] ?? 0) + 1) % count,
-    }));
   };
 
   const resetAllScores = () => {
@@ -879,7 +861,6 @@ export default function HomePage() {
       </header>
 
       <main className="relative z-10 flex w-full flex-1 flex-col px-3 sm:px-6 py-6">
-        {/* شاشة الدخول والترحيب الجذابة */}
         {stage === 'welcome' && (
           <section className="arena-entrance flex w-full flex-1 flex-col items-center justify-center py-6 text-center">
             {welcomeStep === 'intro' ? (
@@ -925,7 +906,6 @@ export default function HomePage() {
                 }}
                 className="soft-sheen-layer flex w-full max-w-4xl flex-col items-center justify-center rounded-[2.6rem] border-2 px-6 py-12 sm:px-12"
               >
-                {/* إطار يدور داخل نطاق شعار AZ نفسه */}
                 <div
                   style={{
                     background: `linear-gradient(145deg, ${config.surfaceColor}, ${config.primaryColor}26, ${config.secondaryColor}26)`,
@@ -990,7 +970,6 @@ export default function HomePage() {
           </section>
         )}
 
-        {/* خانة الـ 32 لعبة */}
         {stage === 'games' && (
           <section className="arena-entrance grid w-full grid-cols-1 gap-6 lg:grid-cols-12">
             <aside
@@ -1107,7 +1086,6 @@ export default function HomePage() {
           </section>
         )}
 
-        {/* شاشة اللعب */}
         {stage === 'play' && (
           <section className="arena-entrance flex w-full flex-1 flex-col gap-5 text-center">
             <div
@@ -1169,6 +1147,89 @@ export default function HomePage() {
               </div>
             </div>
 
+            {/* شريط الفرق العلوي: فريق يمين وفريق يسار مع عداد زيادة مخصص */}
+            {teamMode !== 'solo' && (
+              <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2">
+                {[0, 1].map((idx) => {
+                  const tColor = teamColors[idx] || singleGameTone;
+                  const sideTitle = idx === 0 ? 'فريق يمين' : 'فريق يسار';
+                  const deltaVal = customDeltaInput[idx] ?? '100';
+
+                  return (
+                    <div
+                      key={idx}
+                      onClick={() => setActiveTeamIdx(idx)}
+                      style={{
+                        backgroundColor: `${config.surfaceColor}f2`,
+                        borderColor: `${tColor}85`,
+                      }}
+                      className={`cursor-pointer rounded-3xl border-2 px-5 py-4 text-center transition ${
+                        activeTeamIdx === idx ? 'ring-2 ring-white' : 'opacity-95'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span
+                          style={{ backgroundColor: `${tColor}26`, color: tColor }}
+                          className="rounded-xl px-3 py-1 text-xs font-black"
+                        >
+                          {sideTitle}
+                        </span>
+                        <span style={{ color: tColor }} className="text-3xl font-black">
+                          {scores[idx] || 0} نقطة
+                        </span>
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                        <input
+                          type="number"
+                          value={deltaVal}
+                          onClick={(e) => e.stopPropagation()}
+                          onChange={(e) => {
+                            const copy = [...customDeltaInput];
+                            copy[idx] = e.target.value;
+                            setCustomDeltaInput(copy);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              applyCustomDelta(idx);
+                            }
+                          }}
+                          placeholder="100 / 50 / 20"
+                          className="w-28 rounded-xl border border-white/15 bg-black/35 px-3 py-2 text-center text-base font-black text-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            applyCustomDelta(idx);
+                          }}
+                          style={{ backgroundColor: tColor }}
+                          className="rounded-xl px-4 py-2 text-sm font-black text-slate-950 hover:opacity-95"
+                        >
+                          إضافة للعداد
+                        </button>
+                        {[100, 50, 20].map((quick) => (
+                          <button
+                            key={quick}
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActiveTeamIdx(idx);
+                              addScore(idx, quick);
+                            }}
+                            className="rounded-xl bg-white/[0.08] px-3 py-2 text-xs font-black text-white hover:bg-white/[0.15]"
+                          >
+                            +{quick}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
             <div className="grid w-full flex-1 grid-cols-1 gap-5 xl:grid-cols-12">
               <div
                 style={{
@@ -1179,48 +1240,6 @@ export default function HomePage() {
               >
                 {activeGame.isWheel ? (
                   <div className="flex w-full max-w-4xl flex-col items-center justify-center">
-                    {/* الصف العلوي: الفريق اليمين في الأعلى يمين، والفريق اليسار في الأعلى يسار */}
-                    <div dir="ltr" className="mb-6 grid w-full grid-cols-2 gap-4">
-                      <div
-                        onClick={() => setActiveTeamIdx(0)}
-                        style={{
-                          borderColor: `${teamColors[0] || '#38bdf8'}90`,
-                          backgroundColor: `${teamColors[0] || '#38bdf8'}1f`,
-                        }}
-                        className={`cursor-pointer rounded-2xl border-2 px-4 py-3 text-center transition ${
-                          activeTeamIdx === 0 ? 'ring-2 ring-white' : 'opacity-90'
-                        }`}
-                      >
-                        <div className="text-xs font-bold text-slate-300">الفريق اليسار</div>
-                        <div
-                          style={{ color: teamColors[0] || '#38bdf8' }}
-                          className="text-lg sm:text-xl font-black"
-                        >
-                          {teamNames[0] || 'فريق 1'} • {scores[0] || 0}
-                        </div>
-                      </div>
-
-                      <div
-                        onClick={() => setActiveTeamIdx(1)}
-                        style={{
-                          borderColor: `${teamColors[1] || '#f59e0b'}90`,
-                          backgroundColor: `${teamColors[1] || '#f59e0b'}1f`,
-                        }}
-                        className={`cursor-pointer rounded-2xl border-2 px-4 py-3 text-center transition ${
-                          activeTeamIdx === 1 ? 'ring-2 ring-white' : 'opacity-90'
-                        }`}
-                      >
-                        <div className="text-xs font-bold text-slate-300">الفريق اليمين</div>
-                        <div
-                          style={{ color: teamColors[1] || '#f59e0b' }}
-                          className="text-lg sm:text-xl font-black"
-                        >
-                          {teamNames[1] || 'فريق 2'} • {scores[1] || 0}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* خانة إدخال الأسماء (حتى 50 اسماً) بضغط Enter */}
                     <div className="mb-6 w-full max-w-2xl rounded-3xl border border-white/15 bg-black/30 p-4 sm:p-5">
                       <div className="mb-2 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-300">
                         <span>أضف اسم واضغط Enter ليدخل على العجلة</span>
@@ -1278,9 +1297,7 @@ export default function HomePage() {
                       )}
                     </div>
 
-                    {/* عجلة الحظ الكبيرة في منتصف الشاشة */}
                     <div className="relative my-2 flex h-80 w-80 sm:h-96 sm:w-96 items-center justify-center">
-                      {/* مؤشر القراءة العلوي */}
                       <div
                         style={{ borderTopColor: '#ffffff' }}
                         className="absolute -top-3 z-20 h-0 w-0 border-x-[16px] border-t-[28px] border-x-transparent drop-shadow-lg"
@@ -1396,75 +1413,41 @@ export default function HomePage() {
                       </p>
                     )}
 
+                    {/* إجابات صافية فقط بدون أرقام أو أسماء فرق */}
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                       {displayedOptions.map((opt, idx) => {
-                        const assignedIdx =
-                          teamMode === 'solo'
-                            ? 0
-                            : (optionTeamMap[idx] ?? 0) % Math.max(1, teamCount);
-                        const teamColor =
-                          teamMode === 'solo'
-                            ? singleGameTone
-                            : teamColors[assignedIdx] || singleGameTone;
-                        const teamLabel =
-                          teamMode === 'solo'
-                            ? 'فردي'
-                            : teamNames[assignedIdx] || `فريق ${assignedIdx + 1}`;
-
                         const chosen = pickedOption === opt;
                         const right = opt === currentQ.answer;
 
-                        let stateRing = '';
+                        let stateStyle = 'border-white/15 bg-white/[0.05] hover:bg-white/[0.1]';
                         let statusTag = '';
                         if (chosen && right) {
-                          stateRing = 'ring-2 ring-emerald-400 bg-emerald-500/20';
+                          stateStyle = 'border-emerald-400 ring-2 ring-emerald-400 bg-emerald-500/20';
                           statusTag = 'صحيحة ✓';
                         } else if (chosen && !right) {
-                          stateRing = 'ring-2 ring-rose-400 bg-rose-500/20';
+                          stateStyle = 'border-rose-400 ring-2 ring-rose-400 bg-rose-500/20';
                           statusTag = 'خاطئة ✕';
                         } else if (showAnswer && right) {
-                          stateRing = 'ring-2 ring-emerald-400/70 bg-emerald-500/15';
+                          stateStyle = 'border-emerald-400/70 ring-2 ring-emerald-400/70 bg-emerald-500/15';
                           statusTag = 'الإجابة ✓';
                         }
 
                         return (
-                          <div
+                          <button
                             key={`${opt}-${idx}`}
-                            style={{
-                              backgroundColor: `${teamColor}1c`,
-                              borderColor: `${teamColor}75`,
-                            }}
-                            className={`flex flex-col items-center justify-between gap-3 rounded-3xl border-2 px-5 py-6 sm:py-7 text-center transition ${stateRing}`}
+                            type="button"
+                            onClick={() => handleSelectOption(opt)}
+                            className={`flex min-h-[104px] flex-col items-center justify-center gap-2 rounded-3xl border-2 px-6 py-6 text-center transition ${stateStyle}`}
                           >
-                            <button
-                              type="button"
-                              onClick={() => handleSelectOption(opt, idx)}
-                              className="w-full text-2xl sm:text-3xl font-black text-white"
-                            >
-                              {idx + 1}. {opt}
-                            </button>
-
-                            <div className="flex flex-wrap items-center justify-center gap-2">
-                              {teamMode !== 'solo' && (
-                                <button
-                                  type="button"
-                                  onClick={() => cycleOptionTeam(idx)}
-                                  style={{
-                                    backgroundColor: teamColor,
-                                    color: '#060813',
-                                  }}
-                                  className="rounded-xl px-3.5 py-1 text-xs sm:text-sm font-black"
-                                >
-                                  {teamLabel} (تبديل)
-                                </button>
-                              )}
-                              {statusTag && (
-                                <span className="rounded-full bg-black/40 px-3.5 py-1 text-xs sm:text-sm font-black text-white">
-                                  {statusTag}
-                                </span>
-                              )}
-                            </div>
-                          </div>
+                            <span className="text-2xl sm:text-3xl font-black text-white">
+                              {opt}
+                            </span>
+                            {statusTag && (
+                              <span className="rounded-full bg-black/40 px-3.5 py-1 text-xs sm:text-sm font-black text-white">
+                                {statusTag}
+                              </span>
+                            )}
+                          </button>
                         );
                       })}
                     </div>
@@ -1552,7 +1535,6 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* العمود الجانبي: الفرق والنقاط */}
               <aside
                 style={{
                   backgroundColor: `${config.surfaceColor}f0`,
@@ -1730,7 +1712,6 @@ export default function HomePage() {
               </aside>
             </div>
 
-            {/* إخفاء خانة إضافة السؤال فقط في عجلة الحظ */}
             {!activeGame.isWheel && (
               <form
                 onSubmit={handleAddQuestion}
