@@ -46,51 +46,51 @@ interface BrandConfig {
   canvasColor: string;
 }
 
-const STORAGE_KEY = 'az_live_games_v8_square_state';
+const STORAGE_KEY = 'az_live_games_v9_blended_state';
 
 const COLOR_THEMES: ColorTheme[] = [
   {
     id: 'royal-gold',
     name: 'ذهبي وياقوتي',
     primary: '#eab308',
-    secondary: '#7c3aed',
+    secondary: '#8b5cf6',
     highlight: '#38bdf8',
-    surface: '#111524',
-    canvas: '#070911',
+    surface: '#11162a',
+    canvas: '#060813',
   },
   {
     id: 'aurora-blue',
     name: 'أزرق سماوي وبنفسجي',
-    primary: '#3b82f6',
+    primary: '#38bdf8',
     secondary: '#a855f7',
     highlight: '#facc15',
-    surface: '#0e1628',
-    canvas: '#060913',
+    surface: '#0e172c',
+    canvas: '#050914',
   },
   {
     id: 'crimson-amber',
     name: 'عنابي وكهرماني',
-    primary: '#f43f5e',
+    primary: '#fb7185',
     secondary: '#f59e0b',
     highlight: '#c084fc',
-    surface: '#1a0f16',
-    canvas: '#0c060a',
+    surface: '#1b1018',
+    canvas: '#0c060b',
   },
   {
     id: 'emerald-platinum',
     name: 'زمردي وبلاتيني',
-    primary: '#10b981',
-    secondary: '#06b6d4',
-    highlight: '#f1f5f9',
-    surface: '#0c1a1d',
-    canvas: '#050b0d',
+    primary: '#34d399',
+    secondary: '#22d3ee',
+    highlight: '#f8fafc',
+    surface: '#0c1c20',
+    canvas: '#050c0e',
   },
 ];
 
 const DEFAULT_CONFIG: BrandConfig = {
   welcomeTitle: 'مرحباً بكم في منصة AZ للألعاب',
   welcomeBody: 'أهلاً بالجميع في سهرتنا وتحدياتنا المباشرة — اختر لعبتك، شارك فريقك، واستمتع بأجمل اللحظات.',
-  welcomeButton: 'دخول المنصة ←',
+  welcomeButton: 'ابدأ اللعب الآن ←',
   mergedTitle: 'AZ GAMING • LIVE STAGE',
   themeId: COLOR_THEMES[0].id,
   primaryColor: COLOR_THEMES[0].primary,
@@ -569,7 +569,7 @@ function getBankForTopic(topic: TopicKey): QuestionItem[] {
   }
 }
 
-const INITIAL_TEAMS = ['فريق اليمين', 'فريق اليسار', 'فريق 3', 'فريق 4'];
+const INITIAL_TEAMS = ['فريق 1', 'فريق 2', 'فريق 3', 'فريق 4'];
 
 export default function HomePage() {
   const [config, setConfig] = useState<BrandConfig>(DEFAULT_CONFIG);
@@ -754,71 +754,6 @@ export default function HomePage() {
   const currentTeamLabel =
     teamMode === 'solo' ? 'فردي' : teamNames[activeTeamIdx] || `فريق ${activeTeamIdx + 1}`;
 
-  const renderTeamCard = (idx: number) => {
-    const isSelected = activeTeamIdx === idx;
-    return (
-      <div
-        key={idx}
-        style={{
-          backgroundColor: config.surfaceColor,
-          borderColor: isSelected ? config.primaryColor : 'rgba(255,255,255,0.18)',
-        }}
-        className="w-full border-2 p-4 text-center"
-      >
-        <button
-          type="button"
-          onClick={() => setActiveTeamIdx(idx)}
-          style={{
-            backgroundColor: isSelected ? config.primaryColor : 'rgba(255,255,255,0.08)',
-            color: isSelected ? '#070911' : '#f8fafc',
-          }}
-          className="mb-2.5 w-full py-1.5 text-xs font-black uppercase tracking-wider"
-        >
-          {isSelected ? 'الفريق النشط الآن' : 'تحديد كفريق نشط'}
-        </button>
-
-        <input
-          type="text"
-          value={teamNames[idx]}
-          onChange={(e) => {
-            const copy = [...teamNames];
-            copy[idx] = e.target.value;
-            setTeamNames(copy);
-          }}
-          className="mb-3 w-full border border-white/20 bg-black/45 px-3 py-2 text-center text-base font-black text-white"
-        />
-
-        <div
-          style={{ color: config.highlightColor }}
-          className="mb-4 text-4xl font-black"
-        >
-          {scores[idx] || 0}
-        </div>
-
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTeamIdx(idx);
-              addScore(idx, 100);
-            }}
-            style={{ backgroundColor: config.primaryColor }}
-            className="py-2.5 text-sm font-black text-slate-950"
-          >
-            +100
-          </button>
-          <button
-            type="button"
-            onClick={() => addScore(idx, -50)}
-            className="border border-rose-400/50 bg-rose-600/25 py-2.5 text-sm font-black text-rose-100"
-          >
-            -50
-          </button>
-        </div>
-      </div>
-    );
-  };
-
   return (
     <div
       dir="rtl"
@@ -835,9 +770,9 @@ export default function HomePage() {
           0% { background-position: 200% center; }
           100% { background-position: -200% center; }
         }
-        @keyframes squarePulse {
+        @keyframes gentleFloat {
           0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-4px); }
+          50% { transform: translateY(-6px); }
         }
         .merged-shimmer-text {
           background: linear-gradient(
@@ -854,35 +789,43 @@ export default function HomePage() {
           color: transparent;
           animation: shimmerSweep 5.5s linear infinite;
         }
-        .az-square-mark {
-          animation: squarePulse 3.4s ease-in-out infinite;
+        .az-logo-float {
+          animation: gentleFloat 3.6s ease-in-out infinite;
         }
       `}</style>
 
-      {/* شريط علوي مربع حاد */}
+      {/* توهج ناعم مدمج في الخلفية */}
+      <div
+        className="pointer-events-none fixed inset-0 z-0"
+        style={{
+          background: `radial-gradient(circle at 50% 18%, ${config.primaryColor}24 0%, transparent 52%), radial-gradient(circle at 15% 82%, ${config.secondaryColor}20 0%, transparent 50%), radial-gradient(circle at 85% 80%, ${config.highlightColor}1a 0%, transparent 50%)`,
+        }}
+      />
+
+      {/* شريط علوي ناعم ومندمج */}
       <header
         style={{
-          backgroundColor: config.surfaceColor,
-          borderColor: config.primaryColor,
+          backgroundColor: `${config.surfaceColor}d9`,
+          borderColor: `${config.primaryColor}2b`,
         }}
-        className="sticky top-0 z-30 w-full border-b-2"
+        className="sticky top-0 z-30 w-full border-b backdrop-blur-md"
       >
-        <div className="flex w-full flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3">
+        <div className="flex w-full flex-wrap items-center justify-between gap-3 px-4 sm:px-7 py-3.5">
           <button
             type="button"
             onClick={() => setStage('welcome')}
-            className="flex items-center gap-3"
+            className="flex items-center gap-3 text-right"
           >
             <span
               style={{
-                borderColor: config.primaryColor,
-                backgroundColor: `${config.primaryColor}26`,
+                background: `linear-gradient(135deg, ${config.primaryColor}35, ${config.secondaryColor}35)`,
+                borderColor: `${config.primaryColor}70`,
               }}
-              className="flex h-10 w-10 items-center justify-center border-2 text-base font-black text-white"
+              className="flex h-10 w-10 items-center justify-center rounded-2xl border text-base font-black text-white"
             >
               AZ
             </span>
-            <span className="merged-shimmer-text text-lg font-black tracking-wider">
+            <span className="merged-shimmer-text text-lg font-black tracking-wide">
               AZ Gaming
             </span>
           </button>
@@ -891,7 +834,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setStage('welcome')}
-              className="border border-white/20 bg-black/35 px-4 py-1.5 text-sm font-black text-white hover:bg-white/10"
+              className="rounded-xl bg-white/5 px-4 py-1.5 text-sm font-bold text-slate-200 hover:bg-white/10"
             >
               البداية
             </button>
@@ -899,18 +842,17 @@ export default function HomePage() {
               type="button"
               onClick={() => setStage('games')}
               style={{
-                backgroundColor: config.primaryColor,
-                color: '#070911',
+                background: `linear-gradient(135deg, ${config.primaryColor}, ${config.secondaryColor})`,
               }}
-              className="px-4 py-1.5 text-sm font-black hover:opacity-95"
+              className="rounded-xl px-4 py-1.5 text-sm font-black text-slate-950 hover:opacity-95"
             >
               الألعاب (33)
             </button>
             <button
               type="button"
               onClick={() => enterGame('g-33')}
-              style={{ borderColor: config.highlightColor, color: config.highlightColor }}
-              className="border-2 bg-black/40 px-4 py-1.5 text-sm font-black hover:bg-white/10"
+              style={{ color: config.highlightColor }}
+              className="rounded-xl bg-white/5 px-4 py-1.5 text-sm font-black hover:bg-white/10"
             >
               مقلب الكوميديا
             </button>
@@ -918,23 +860,21 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="flex w-full flex-1 flex-col px-3 sm:px-6 py-6">
-        {/* 1) شاشة الترحيب: هيكل مربع حاد بالكامل، بدون دوائر وبدون أزرار تغيير ألوان هنا */}
+      <main className="relative z-10 flex w-full flex-1 flex-col px-3 sm:px-6 py-6">
+        {/* شاشة الترحيب */}
         {stage === 'welcome' && (
-          <section className="flex w-full flex-1 items-center justify-center py-4 text-center">
+          <section className="flex w-full flex-1 flex-col items-center justify-center py-6 text-center">
             <div
               style={{
-                backgroundColor: config.surfaceColor,
-                borderColor: config.primaryColor,
+                background: `linear-gradient(160deg, ${config.surfaceColor}ee, ${config.canvasColor}f5)`,
+                borderColor: `${config.primaryColor}38`,
               }}
-              className="w-full max-w-4xl border-2 px-6 py-12 sm:px-12"
+              className="w-full max-w-4xl rounded-[2.2rem] border px-6 py-12 sm:px-12 shadow-2xl"
             >
-              {/* لمعة متحركة فوق AZ Gaming */}
               <div className="mb-2 text-xs sm:text-sm font-black tracking-[0.22em] uppercase">
                 <span className="merged-shimmer-text">{config.mergedTitle}</span>
               </div>
 
-              {/* AZ Gaming بالأجنبي */}
               <div
                 style={{ color: config.highlightColor }}
                 className="mb-7 text-2xl sm:text-3xl font-black tracking-wider"
@@ -942,14 +882,15 @@ export default function HomePage() {
                 AZ Gaming
               </div>
 
-              {/* شعار AZ مربع حاد يتوسط الشاشة مباشرة فوق العنوان */}
-              <div className="az-square-mark mx-auto mb-7 flex h-28 w-28 items-center justify-center">
+              {/* شعار AZ المتحرك في المنتصف مباشرة فوق العنوان */}
+              <div className="az-logo-float mx-auto mb-7 flex h-28 w-28 items-center justify-center">
                 <div
                   style={{
-                    borderColor: config.primaryColor,
-                    backgroundColor: `${config.secondaryColor}2b`,
+                    background: `linear-gradient(145deg, ${config.primaryColor}33, ${config.secondaryColor}38)`,
+                    borderColor: `${config.primaryColor}80`,
+                    boxShadow: `0 14px 36px ${config.primaryColor}26`,
                   }}
-                  className="flex h-28 w-28 items-center justify-center border-2"
+                  className="flex h-28 w-28 items-center justify-center rounded-3xl border"
                 >
                   <span className="merged-shimmer-text text-5xl font-black tracking-wider">
                     AZ
@@ -961,63 +902,16 @@ export default function HomePage() {
                 {config.welcomeTitle}
               </h1>
 
-              <p className="mx-auto mb-9 max-w-2xl text-xl sm:text-2xl font-medium leading-relaxed text-slate-200">
+              <p className="mx-auto mb-8 max-w-2xl text-xl sm:text-2xl font-medium leading-relaxed text-slate-200">
                 {config.welcomeBody}
               </p>
 
-              <div className="flex flex-wrap items-center justify-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => setStage('games')}
-                  style={{
-                    backgroundColor: config.primaryColor,
-                    color: '#070911',
-                  }}
-                  className="px-10 py-4 text-xl sm:text-2xl font-black transition hover:opacity-95"
-                >
-                  {config.welcomeButton}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => enterGame('g-33')}
-                  style={{
-                    borderColor: config.secondaryColor,
-                    backgroundColor: `${config.secondaryColor}24`,
-                  }}
-                  className="border-2 px-8 py-4 text-lg sm:text-xl font-black text-white hover:bg-white/10"
-                >
-                  مقلب الكوميديا (33)
-                </button>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* 2) صفحة الألعاب: هنا فقط يظهر شريط تغيير الألوان بضغطة زر + تصنيفات + 33 لعبة مربعة حادة */}
-        {stage === 'games' && (
-          <section className="w-full space-y-6 text-center">
-            <div
-              style={{
-                backgroundColor: config.surfaceColor,
-                borderColor: config.primaryColor,
-              }}
-              className="w-full border-2 p-5 sm:p-6"
-            >
-              <div className="mb-5 flex flex-col items-center justify-between gap-4 border-b border-white/15 pb-5 lg:flex-row">
-                <div>
-                  <div className="merged-shimmer-text text-xs sm:text-sm font-black tracking-widest">
-                    AZ Gaming
-                  </div>
-                  <h1 className="mt-1 text-2xl sm:text-4xl font-black text-white">
-                    قاعة الألعاب (33 لعبة)
-                  </h1>
+              {/* تغيير ألوان اللعبة كلها بضغطة زر */}
+              <div className="mx-auto mb-8 max-w-2xl rounded-2xl bg-white/[0.04] px-5 py-4">
+                <div className="mb-3 text-sm font-black text-slate-300">
+                  غيّر ألوان اللعبة كلها بضغطة زر:
                 </div>
-
-                {/* أزرار تغيير ألوان اللعبة كلها بضغطة زر في الأعلى داخل صفحة الألعاب */}
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  <span className="text-xs sm:text-sm font-black text-slate-300">
-                    ألوان المنصة:
-                  </span>
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
                   {COLOR_THEMES.map((theme) => {
                     const active = config.themeId === theme.id;
                     return (
@@ -1026,11 +920,10 @@ export default function HomePage() {
                         type="button"
                         onClick={() => applyColorTheme(theme)}
                         style={{
-                          backgroundColor: theme.primary,
-                          borderColor: active ? '#ffffff' : '#000000',
+                          background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})`,
                         }}
-                        className={`border-2 px-3.5 py-2 text-xs sm:text-sm font-black text-slate-950 ${
-                          active ? 'ring-2 ring-white' : 'opacity-85 hover:opacity-100'
+                        className={`rounded-xl px-4 py-2 text-sm font-black text-slate-950 transition ${
+                          active ? 'scale-105 ring-2 ring-white' : 'opacity-85 hover:opacity-100'
                         }`}
                       >
                         {theme.name}
@@ -1038,6 +931,49 @@ export default function HomePage() {
                     );
                   })}
                 </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => setStage('games')}
+                  style={{
+                    background: `linear-gradient(135deg, ${config.primaryColor}, ${config.secondaryColor})`,
+                  }}
+                  className="rounded-2xl px-9 py-4 text-xl sm:text-2xl font-black text-slate-950 shadow-lg transition hover:scale-[1.02]"
+                >
+                  {config.welcomeButton}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => enterGame('g-33')}
+                  style={{ color: config.highlightColor }}
+                  className="rounded-2xl bg-white/[0.06] px-7 py-4 text-lg sm:text-xl font-black hover:bg-white/[0.1]"
+                >
+                  مقلب الكوميديا (33)
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* شاشة الألعاب (33 لعبة) */}
+        {stage === 'games' && (
+          <section className="w-full space-y-6 text-center">
+            <div
+              style={{
+                background: `linear-gradient(150deg, ${config.surfaceColor}f0, ${config.canvasColor}f5)`,
+                borderColor: `${config.primaryColor}30`,
+              }}
+              className="flex w-full flex-col items-center justify-between gap-4 rounded-3xl border p-6 md:flex-row md:text-right"
+            >
+              <div>
+                <div className="merged-shimmer-text text-xs sm:text-sm font-black tracking-widest">
+                  AZ Gaming
+                </div>
+                <h1 className="mt-1 text-2xl sm:text-4xl font-black text-white">
+                  قاعة الألعاب (33 لعبة)
+                </h1>
               </div>
 
               <div className="flex flex-wrap justify-center gap-2">
@@ -1051,15 +987,13 @@ export default function HomePage() {
                       style={
                         active
                           ? {
-                              backgroundColor: config.secondaryColor,
-                              color: '#ffffff',
+                              background: `linear-gradient(135deg, ${config.primaryColor}, ${config.secondaryColor})`,
+                              color: '#060813',
                             }
                           : undefined
                       }
-                      className={`px-4 py-2 text-sm font-black ${
-                        active
-                          ? 'border-2 border-white'
-                          : 'border border-white/15 bg-black/35 text-slate-200 hover:bg-white/10'
+                      className={`rounded-xl px-4 py-2 text-sm font-black transition ${
+                        active ? '' : 'bg-white/[0.05] text-slate-200 hover:bg-white/10'
                       }`}
                     >
                       {cat}
@@ -1076,18 +1010,18 @@ export default function HomePage() {
                   type="button"
                   onClick={() => enterGame(game.id)}
                   style={{
-                    backgroundColor: config.surfaceColor,
-                    borderColor: config.primaryColor,
+                    background: `linear-gradient(160deg, ${config.surfaceColor}eb, ${config.canvasColor}f2)`,
+                    borderColor: `${config.primaryColor}2b`,
                   }}
-                  className="flex flex-col items-center justify-between border-2 p-6 text-center transition hover:bg-white/[0.03]"
+                  className="flex flex-col items-center justify-between rounded-3xl border p-6 text-center transition hover:-translate-y-1"
                 >
                   <div className="w-full">
                     <span
                       style={{
-                        backgroundColor: `${config.secondaryColor}33`,
+                        backgroundColor: `${config.secondaryColor}26`,
                         color: config.highlightColor,
                       }}
-                      className="inline-block border border-white/15 px-3.5 py-1 text-xs font-black"
+                      className="inline-block rounded-xl px-3.5 py-1 text-xs font-black"
                     >
                       {game.badge} • {game.category}
                     </span>
@@ -1106,10 +1040,9 @@ export default function HomePage() {
 
                   <div
                     style={{
-                      backgroundColor: config.primaryColor,
-                      color: '#070911',
+                      background: `linear-gradient(135deg, ${config.primaryColor}29, ${config.secondaryColor}29)`,
                     }}
-                    className="mt-5 w-full py-2.5 text-sm font-black"
+                    className="mt-5 w-full rounded-xl py-2.5 text-sm font-black text-white"
                   >
                     دخول اللعبة ←
                   </div>
@@ -1119,365 +1052,403 @@ export default function HomePage() {
           </section>
         )}
 
-        {/* 3) صفحة اللعب: توزيع يمين ويسار حقيقي للفرق، والأسئلة والخيارات في النص */}
+        {/* شاشة اللعب: نفس الهيكل المدمج بدون مربعات حادة داخل السؤال والخيارات */}
         {stage === 'play' && (
           <section className="flex w-full flex-1 flex-col gap-5 text-center">
-            {/* شريط التحكم العلوي */}
+            {/* شريط التحكم العلوي المدمج */}
             <div
               style={{
-                backgroundColor: config.surfaceColor,
-                borderColor: config.primaryColor,
+                background: `linear-gradient(150deg, ${config.surfaceColor}ee, ${config.canvasColor}f4)`,
+                borderColor: `${config.primaryColor}2e`,
               }}
-              className="flex w-full flex-wrap items-center justify-between gap-3 border-2 px-4 sm:px-6 py-3.5"
+              className="flex w-full flex-wrap items-center justify-between gap-3 rounded-3xl border px-5 py-4"
             >
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <span
                   style={{
-                    backgroundColor: `${config.secondaryColor}33`,
+                    backgroundColor: `${config.secondaryColor}2b`,
                     color: config.highlightColor,
                   }}
-                  className="border border-white/15 px-3.5 py-1 text-xs sm:text-sm font-black"
+                  className="rounded-xl px-3.5 py-1 text-xs sm:text-sm font-black"
                 >
                   {activeGame.badge} • {activeGame.category}
                 </span>
                 <h1 className="text-xl sm:text-3xl font-black text-white">{activeGame.title}</h1>
-                <span className="border border-white/15 bg-black/40 px-3.5 py-1 text-xs sm:text-sm font-bold text-slate-200">
+                <span className="rounded-xl bg-white/[0.06] px-3.5 py-1 text-xs sm:text-sm font-bold text-slate-200">
                   سؤال {(qIndex % questionsList.length) + 1} / {questionsList.length}
                 </span>
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setTeamMode('solo')}
-                  className={`border px-3.5 py-1.5 text-xs font-black ${
-                    teamMode === 'solo'
-                      ? 'border-white bg-white text-slate-950'
-                      : 'border-white/20 bg-black/35 text-white'
-                  }`}
-                >
-                  فردي
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTeamMode('two')}
-                  style={
-                    teamMode === 'two'
-                      ? { backgroundColor: config.primaryColor, color: '#070911' }
-                      : undefined
-                  }
-                  className={`border px-3.5 py-1.5 text-xs font-black ${
-                    teamMode === 'two'
-                      ? 'border-white'
-                      : 'border-white/20 bg-black/35 text-white'
-                  }`}
-                >
-                  فريقان (يمين / يسار)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTeamMode('four')}
-                  style={
-                    teamMode === 'four'
-                      ? { backgroundColor: config.secondaryColor, color: '#ffffff' }
-                      : undefined
-                  }
-                  className={`border px-3.5 py-1.5 text-xs font-black ${
-                    teamMode === 'four'
-                      ? 'border-white'
-                      : 'border-white/20 bg-black/35 text-white'
-                  }`}
-                >
-                  4 فرق
-                </button>
-
                 <span
                   style={{ color: secondsLeft <= 7 ? '#fb7185' : config.primaryColor }}
-                  className="border border-white/20 bg-black/40 px-3.5 py-1.5 text-sm font-black"
+                  className="rounded-xl bg-white/[0.06] px-3.5 py-1.5 text-sm font-black"
                 >
                   {secondsLeft}ث
                 </span>
                 <button
                   type="button"
                   onClick={() => setTimerRunning((r) => !r)}
-                  className="border border-white/20 bg-black/35 px-3 py-1.5 text-xs font-bold text-white"
+                  className="rounded-xl bg-white/[0.06] px-3.5 py-1.5 text-xs sm:text-sm font-bold text-white hover:bg-white/10"
                 >
                   {timerRunning ? 'إيقاف' : 'مؤقت'}
                 </button>
                 <button
                   type="button"
-                  onClick={resetAllScores}
-                  className="border border-white/20 bg-black/35 px-3 py-1.5 text-xs font-bold text-slate-200"
+                  onClick={() => {
+                    setTimerRunning(false);
+                    setSecondsLeft(30);
+                  }}
+                  className="rounded-xl bg-white/[0.06] px-3 py-1.5 text-xs sm:text-sm font-bold text-slate-200 hover:bg-white/10"
                 >
-                  تصفير
+                  إعادة
                 </button>
                 <button
                   type="button"
                   onClick={() => setStage('games')}
-                  className="bg-rose-600 px-4 py-1.5 text-xs font-black text-white"
+                  className="rounded-xl bg-rose-500/85 px-4 py-1.5 text-xs sm:text-sm font-black text-white hover:bg-rose-500"
                 >
                   ✕ خروج
                 </button>
               </div>
             </div>
 
-            {/* هيكل ثلاثي الأعمدة: فريق اليمين في اليمين، السؤال والخيارات في النص، وفريق اليسار في اليسار */}
-            <div className="grid w-full flex-1 grid-cols-1 gap-5 lg:grid-cols-12">
-              {/* العمود الأيمن: يظهر في جهة اليمين */}
-              <aside className="flex flex-col gap-4 lg:col-span-3">
-                <div
-                  style={{
-                    backgroundColor: config.surfaceColor,
-                    borderColor: config.primaryColor,
-                  }}
-                  className="border-2 px-4 py-2.5 text-sm font-black text-white"
-                >
-                  جهة اليمين
-                </div>
-
-                {teamMode === 'solo' && (
-                  <div
-                    style={{
-                      backgroundColor: config.surfaceColor,
-                      borderColor: config.primaryColor,
-                    }}
-                    className="border-2 p-5 text-center"
-                  >
-                    <div className="mb-2 text-base font-black text-slate-200">رصيد اللاعب</div>
-                    <div style={{ color: config.highlightColor }} className="mb-4 text-4xl font-black">
-                      {soloScore}
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => addScore(0, 100)}
-                        style={{ backgroundColor: config.primaryColor }}
-                        className="py-2.5 text-sm font-black text-slate-950"
-                      >
-                        +100
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => addScore(0, -50)}
-                        className="border border-rose-400/50 bg-rose-600/25 py-2.5 text-sm font-black text-rose-100"
-                      >
-                        -50
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {teamMode === 'two' && renderTeamCard(0)}
-
-                {teamMode === 'four' && (
-                  <>
-                    {renderTeamCard(0)}
-                    {renderTeamCard(2)}
-                  </>
-                )}
-              </aside>
-
-              {/* العمود الأوسط: السؤال والخيارات والإجابة في النص تماماً وبحجم كبير */}
-              <div
-                style={{
-                  backgroundColor: config.surfaceColor,
-                  borderColor: config.primaryColor,
-                }}
-                className="flex flex-col justify-between border-2 px-5 py-8 sm:px-9 sm:py-9 lg:col-span-6"
+            {/* شريط اختيار الفريق وتبديل الألوان المدمج */}
+            <div
+              style={{
+                background: `linear-gradient(150deg, ${config.surfaceColor}e6, ${config.canvasColor}f0)`,
+                borderColor: `${config.secondaryColor}2b`,
+              }}
+              className="flex w-full flex-wrap items-center justify-center gap-2.5 rounded-3xl border px-4 py-3.5"
+            >
+              <span className="text-sm font-black text-slate-200">الفريق:</span>
+              <button
+                type="button"
+                onClick={() => setTeamMode('solo')}
+                className={`rounded-xl px-4 py-1.5 text-xs sm:text-sm font-black ${
+                  teamMode === 'solo'
+                    ? 'bg-white text-slate-950'
+                    : 'bg-white/[0.05] text-slate-200 hover:bg-white/10'
+                }`}
               >
-                <div className="w-full">
-                  <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
-                    <span
-                      style={{ color: config.highlightColor }}
-                      className="text-sm sm:text-base font-black"
-                    >
-                      الدور: {currentTeamLabel} • {statusNote}
-                    </span>
+                فردي
+              </button>
+              <button
+                type="button"
+                onClick={() => setTeamMode('two')}
+                style={
+                  teamMode === 'two'
+                    ? { backgroundColor: config.primaryColor, color: '#060813' }
+                    : undefined
+                }
+                className={`rounded-xl px-4 py-1.5 text-xs sm:text-sm font-black ${
+                  teamMode === 'two' ? '' : 'bg-white/[0.05] text-slate-200 hover:bg-white/10'
+                }`}
+              >
+                فريقان
+              </button>
+              <button
+                type="button"
+                onClick={() => setTeamMode('four')}
+                style={
+                  teamMode === 'four'
+                    ? { backgroundColor: config.secondaryColor, color: '#ffffff' }
+                    : undefined
+                }
+                className={`rounded-xl px-4 py-1.5 text-xs sm:text-sm font-black ${
+                  teamMode === 'four' ? '' : 'bg-white/[0.05] text-slate-200 hover:bg-white/10'
+                }`}
+              >
+                4 فرق
+              </button>
+
+              {teamMode !== 'solo' &&
+                Array.from({ length: teamCount }).map((_, idx) => {
+                  const selected = activeTeamIdx === idx;
+                  return (
                     <button
+                      key={idx}
                       type="button"
-                      onClick={() => setAutoScoreOnPick((a) => !a)}
-                      className="border border-white/20 bg-black/35 px-3 py-1 text-xs font-bold text-slate-200"
+                      onClick={() => setActiveTeamIdx(idx)}
+                      style={{
+                        backgroundColor: selected ? config.primaryColor : 'rgba(255,255,255,0.06)',
+                        color: selected ? '#060813' : '#f8fafc',
+                      }}
+                      className="rounded-xl px-4 py-1.5 text-xs sm:text-sm font-black transition"
                     >
-                      {autoScoreOnPick ? 'احتساب تلقائي: مفعل' : 'احتساب تلقائي: مغلق'}
+                      {teamNames[idx] || `فريق ${idx + 1}`}
                     </button>
-                  </div>
+                  );
+                })}
 
-                  {/* نص السؤال في المنتصف */}
-                  <div className="mb-7 border-2 border-white/15 bg-black/40 px-6 py-8 sm:px-8 sm:py-10 text-center">
-                    <h2 className="text-2xl sm:text-4xl lg:text-[2.6rem] font-black leading-relaxed text-white">
-                      {currentQ.question}
-                    </h2>
-                  </div>
+              <button
+                type="button"
+                onClick={() => setAutoScoreOnPick((a) => !a)}
+                className={`rounded-xl px-3.5 py-1.5 text-xs font-black ${
+                  autoScoreOnPick
+                    ? 'bg-emerald-500/20 text-emerald-200'
+                    : 'bg-white/[0.05] text-slate-400'
+                }`}
+              >
+                {autoScoreOnPick ? 'احتساب تلقائي: مفعل' : 'احتساب تلقائي: مغلق'}
+              </button>
 
-                  {showHint && currentQ.hint && (
-                    <div
-                      style={{
-                        borderColor: config.highlightColor,
-                        backgroundColor: `${config.highlightColor}22`,
-                      }}
-                      className="mb-6 border-2 px-5 py-4 text-center text-xl font-bold text-white"
-                    >
-                      تلميح: {currentQ.hint}
-                    </div>
-                  )}
-
-                  {/* خيارات الإجابة الكبيرة في المنتصف */}
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    {currentQ.options.map((opt, idx) => {
-                      const chosen = pickedOption === opt;
-                      const right = opt === currentQ.answer;
-                      let stateStyle =
-                        'border-white/20 bg-black/35 text-white hover:border-white/60 hover:bg-white/10';
-                      let tag = '';
-
-                      if (chosen && right) {
-                        stateStyle = 'border-emerald-400 bg-emerald-500/25 text-emerald-100';
-                        tag = 'صحيحة ✓';
-                      } else if (chosen && !right) {
-                        stateStyle = 'border-rose-400 bg-rose-500/25 text-rose-100';
-                        tag = 'خاطئة ✕';
-                      } else if (showAnswer && right) {
-                        stateStyle = 'border-emerald-400/80 bg-emerald-500/20 text-emerald-100';
-                        tag = 'الإجابة ✓';
-                      }
-
-                      return (
-                        <button
-                          key={`${opt}-${idx}`}
-                          type="button"
-                          onClick={() => handleSelectOption(opt)}
-                          className={`flex flex-col items-center justify-center gap-2 border-2 px-5 py-6 text-center text-2xl sm:text-3xl font-black transition ${stateStyle}`}
-                        >
-                          <span>{opt}</span>
-                          {tag && (
-                            <span className="border border-white/20 bg-black/50 px-3 py-0.5 text-sm font-black">
-                              {tag}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {pickedOption !== null && (
-                    <div
-                      className={`mt-6 border-2 px-6 py-4 text-center text-2xl font-black ${
-                        isPickedCorrect
-                          ? 'border-emerald-400 bg-emerald-500/25 text-emerald-100'
-                          : 'border-rose-400 bg-rose-500/25 text-rose-100'
-                      }`}
-                    >
-                      {isPickedCorrect
-                        ? `إجابة صحيحة ✓ (${pickedOption}) — ${currentTeamLabel}`
-                        : `إجابة خاطئة ✕ — اخترت: (${pickedOption})`}
-                    </div>
-                  )}
-
-                  {showAnswer && (
-                    <div
-                      style={{
-                        borderColor: config.primaryColor,
-                        backgroundColor: `${config.primaryColor}29`,
-                      }}
-                      className="mt-4 border-2 px-6 py-4 text-center text-2xl sm:text-3xl font-black text-white"
-                    >
-                      الإجابة الصحيحة: {currentQ.answer}
-                    </div>
-                  )}
-                </div>
-
-                {/* أزرار التحكم بالأسئلة */}
-                <div className="mt-8 flex flex-wrap items-center justify-center gap-3 border-t border-white/15 pt-6">
+              <div className="flex items-center gap-1.5">
+                {COLOR_THEMES.map((theme) => (
                   <button
+                    key={theme.id}
                     type="button"
-                    onClick={() => setShowAnswer((v) => !v)}
-                    style={{ backgroundColor: config.primaryColor, color: '#070911' }}
-                    className="px-6 py-3.5 text-lg font-black"
-                  >
-                    {showAnswer ? 'إخفاء الإجابة' : 'كشف الإجابة'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowHint((h) => !h)}
-                    className="border-2 border-white/25 bg-black/35 px-6 py-3.5 text-lg font-bold text-white hover:bg-white/10"
-                  >
-                    تلميح
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQIndex((p) => (p - 1 + questionsList.length) % questionsList.length);
-                      setPickedOption(null);
-                      setShowAnswer(false);
-                      setShowHint(false);
-                    }}
-                    className="border-2 border-white/25 bg-black/35 px-6 py-3.5 text-lg font-black text-white hover:bg-white/10"
-                  >
-                    السابق
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQIndex((p) => (p + 1) % questionsList.length);
-                      setPickedOption(null);
-                      setShowAnswer(false);
-                      setShowHint(false);
-                    }}
-                    style={{ backgroundColor: config.secondaryColor, color: '#ffffff' }}
-                    className="px-8 py-3.5 text-lg sm:text-xl font-black"
-                  >
-                    السؤال التالي ←
-                  </button>
-                </div>
+                    title={theme.name}
+                    onClick={() => applyColorTheme(theme)}
+                    style={{ backgroundColor: theme.primary }}
+                    className={`h-6 w-6 rounded-full transition ${
+                      config.themeId === theme.id ? 'ring-2 ring-white scale-110' : 'opacity-80 hover:opacity-100'
+                    }`}
+                  />
+                ))}
               </div>
-
-              {/* العمود الأيسر: يظهر في جهة اليسار */}
-              <aside className="flex flex-col gap-4 lg:col-span-3">
-                <div
-                  style={{
-                    backgroundColor: config.surfaceColor,
-                    borderColor: config.secondaryColor,
-                  }}
-                  className="border-2 px-4 py-2.5 text-sm font-black text-white"
-                >
-                  جهة اليسار
-                </div>
-
-                {teamMode === 'solo' && (
-                  <div
-                    style={{
-                      backgroundColor: config.surfaceColor,
-                      borderColor: config.secondaryColor,
-                    }}
-                    className="border-2 p-5 text-center"
-                  >
-                    <div className="mb-2 text-base font-black text-slate-200">اللعبة الحالية</div>
-                    <div style={{ color: config.primaryColor }} className="text-xl font-black">
-                      {activeGame.title}
-                    </div>
-                    <div className="mt-2 text-sm text-slate-300">{activeGame.reward}</div>
-                  </div>
-                )}
-
-                {teamMode === 'two' && renderTeamCard(1)}
-
-                {teamMode === 'four' && (
-                  <>
-                    {renderTeamCard(1)}
-                    {renderTeamCard(3)}
-                  </>
-                )}
-              </aside>
             </div>
 
-            {/* إضافة سؤال مخصص للعبة الحالية */}
+            {/* مساحة السؤال والخيارات المدمجة في المنتصف بدون مربعات فاصلة مزعجة */}
+            <div
+              style={{
+                background: `linear-gradient(165deg, ${config.surfaceColor}f2, ${config.canvasColor}f8)`,
+                borderColor: `${config.primaryColor}35`,
+              }}
+              className="flex w-full flex-1 flex-col items-center justify-between rounded-[2.2rem] border px-5 py-9 sm:px-12 sm:py-11 shadow-2xl"
+            >
+              <div className="w-full max-w-5xl">
+                <div
+                  style={{ color: config.highlightColor }}
+                  className="mb-4 text-sm sm:text-base font-black"
+                >
+                  الدور الحالي: {currentTeamLabel} • {statusNote}
+                </div>
+
+                {/* نص السؤال الكبير المدمج في المنتصف */}
+                <h2 className="mb-8 text-3xl sm:text-4xl lg:text-5xl font-black leading-relaxed text-white">
+                  {currentQ.question}
+                </h2>
+
+                {showHint && currentQ.hint && (
+                  <p
+                    style={{ color: config.highlightColor }}
+                    className="mb-6 text-xl sm:text-2xl font-bold"
+                  >
+                    تلميح: {currentQ.hint}
+                  </p>
+                )}
+
+                {/* الخيارات الكبيرة المدمجة في المنتصف */}
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {currentQ.options.map((opt, idx) => {
+                    const chosen = pickedOption === opt;
+                    const right = opt === currentQ.answer;
+                    let pillStyle =
+                      'bg-white/[0.06] text-white hover:bg-white/[0.12]';
+                    let statusTag = '';
+
+                    if (chosen && right) {
+                      pillStyle = 'bg-emerald-500/25 text-emerald-100 ring-2 ring-emerald-400/70';
+                      statusTag = 'صحيحة ✓';
+                    } else if (chosen && !right) {
+                      pillStyle = 'bg-rose-500/25 text-rose-100 ring-2 ring-rose-400/70';
+                      statusTag = 'خاطئة ✕';
+                    } else if (showAnswer && right) {
+                      pillStyle = 'bg-emerald-500/20 text-emerald-100 ring-2 ring-emerald-400/50';
+                      statusTag = 'الإجابة ✓';
+                    }
+
+                    return (
+                      <button
+                        key={`${opt}-${idx}`}
+                        type="button"
+                        onClick={() => handleSelectOption(opt)}
+                        className={`flex flex-col items-center justify-center gap-2 rounded-3xl px-6 py-6 sm:py-7 text-center text-2xl sm:text-3xl font-black transition ${pillStyle}`}
+                      >
+                        <span>{opt}</span>
+                        {statusTag && (
+                          <span className="rounded-full bg-black/35 px-4 py-1 text-sm font-black">
+                            {statusTag}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {pickedOption !== null && (
+                  <div
+                    className={`mt-7 rounded-3xl px-6 py-5 text-center text-2xl sm:text-3xl font-black ${
+                      isPickedCorrect
+                        ? 'bg-emerald-500/20 text-emerald-100'
+                        : 'bg-rose-500/20 text-rose-100'
+                    }`}
+                  >
+                    {isPickedCorrect
+                      ? `إجابة صحيحة ✓ (${pickedOption}) — ${currentTeamLabel}`
+                      : `إجابة خاطئة ✕ — اخترت: (${pickedOption})`}
+                  </div>
+                )}
+
+                {showAnswer && (
+                  <div
+                    style={{
+                      background: `linear-gradient(135deg, ${config.primaryColor}29, ${config.secondaryColor}29)`,
+                    }}
+                    className="mt-4 rounded-3xl px-6 py-5 text-center text-2xl sm:text-3xl font-black text-white"
+                  >
+                    الإجابة الصحيحة: {currentQ.answer}
+                  </div>
+                )}
+              </div>
+
+              {/* أزرار التحكم المدمجة */}
+              <div className="mt-9 flex w-full max-w-5xl flex-wrap items-center justify-center gap-3 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setShowAnswer((v) => !v)}
+                  style={{ backgroundColor: config.primaryColor }}
+                  className="rounded-2xl px-6 py-3.5 text-lg font-black text-slate-950 hover:opacity-95"
+                >
+                  {showAnswer ? 'إخفاء الإجابة' : 'كشف الإجابة'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowHint((h) => !h)}
+                  className="rounded-2xl bg-white/[0.07] px-6 py-3.5 text-lg font-bold text-white hover:bg-white/[0.12]"
+                >
+                  تلميح
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQIndex((p) => (p - 1 + questionsList.length) % questionsList.length);
+                    setPickedOption(null);
+                    setShowAnswer(false);
+                    setShowHint(false);
+                  }}
+                  className="rounded-2xl bg-white/[0.07] px-6 py-3.5 text-lg font-black text-white hover:bg-white/[0.12]"
+                >
+                  السابق
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQIndex((p) => (p + 1) % questionsList.length);
+                    setPickedOption(null);
+                    setShowAnswer(false);
+                    setShowHint(false);
+                  }}
+                  style={{
+                    background: `linear-gradient(135deg, ${config.primaryColor}, ${config.secondaryColor})`,
+                  }}
+                  className="rounded-2xl px-8 py-3.5 text-lg sm:text-xl font-black text-slate-950 hover:opacity-95"
+                >
+                  السؤال التالي ←
+                </button>
+              </div>
+            </div>
+
+            {/* لوحة النقاط المدمجة */}
+            <div
+              style={{
+                background: `linear-gradient(155deg, ${config.surfaceColor}eb, ${config.canvasColor}f4)`,
+                borderColor: `${config.primaryColor}29`,
+              }}
+              className="w-full rounded-3xl border p-6 text-center"
+            >
+              <div className="mb-4 flex flex-wrap items-center justify-center gap-4">
+                <h3 className="text-xl font-black text-white">النقاط</h3>
+                <button
+                  type="button"
+                  onClick={resetAllScores}
+                  className="rounded-xl bg-white/[0.06] px-4 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/10"
+                >
+                  تصفير النقاط
+                </button>
+              </div>
+
+              {teamMode === 'solo' ? (
+                <div className="mx-auto flex max-w-xl flex-wrap items-center justify-center gap-5 rounded-2xl bg-white/[0.04] px-6 py-4">
+                  <div className="text-3xl font-black text-white">{soloScore} نقطة</div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => addScore(0, 100)}
+                      style={{ backgroundColor: config.primaryColor }}
+                      className="rounded-xl px-5 py-2 text-sm font-black text-slate-950"
+                    >
+                      +100
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => addScore(0, -50)}
+                      className="rounded-xl bg-rose-500/20 px-4 py-2 text-sm font-bold text-rose-200"
+                    >
+                      -50
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {Array.from({ length: teamCount }).map((_, idx) => (
+                    <div
+                      key={idx}
+                      className={`rounded-2xl bg-white/[0.04] p-4 text-center ${
+                        activeTeamIdx === idx ? 'ring-2 ring-white/40' : ''
+                      }`}
+                    >
+                      <input
+                        type="text"
+                        value={teamNames[idx]}
+                        onChange={(e) => {
+                          const copy = [...teamNames];
+                          copy[idx] = e.target.value;
+                          setTeamNames(copy);
+                        }}
+                        className="mb-2 w-full rounded-xl bg-black/30 px-3 py-1.5 text-center text-sm font-black text-white"
+                      />
+                      <div
+                        style={{ color: config.highlightColor }}
+                        className="mb-3 text-3xl font-black"
+                      >
+                        {scores[idx] || 0} نقطة
+                      </div>
+                      <div className="flex justify-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveTeamIdx(idx);
+                            addScore(idx, 100);
+                          }}
+                          style={{ backgroundColor: config.primaryColor }}
+                          className="flex-1 rounded-xl py-2 text-sm font-black text-slate-950"
+                        >
+                          +100
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => addScore(idx, -50)}
+                          className="rounded-xl bg-rose-500/20 px-3 py-2 text-sm font-bold text-rose-200"
+                        >
+                          -50
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* إضافة سؤال مخصص مدمج */}
             <form
               onSubmit={handleAddQuestion}
               style={{
-                backgroundColor: config.surfaceColor,
-                borderColor: config.primaryColor,
+                background: `linear-gradient(155deg, ${config.surfaceColor}eb, ${config.canvasColor}f4)`,
+                borderColor: `${config.primaryColor}29`,
               }}
-              className="w-full border-2 p-6 text-center"
+              className="w-full rounded-3xl border p-6 text-center"
             >
               <h3 className="mb-4 text-xl font-black text-white">
                 إضافة سؤال إلى «{activeGame.title}»
@@ -1488,27 +1459,27 @@ export default function HomePage() {
                   placeholder="اكتب السؤال..."
                   value={customQ}
                   onChange={(e) => setCustomQ(e.target.value)}
-                  className="border border-white/20 bg-black/40 px-4 py-2.5 text-center text-base text-white"
+                  className="rounded-xl bg-white/[0.06] px-4 py-2.5 text-center text-base text-white"
                 />
                 <input
                   type="text"
                   placeholder="الخيارات مفصولة بفاصلة"
                   value={customOpts}
                   onChange={(e) => setCustomOpts(e.target.value)}
-                  className="border border-white/20 bg-black/40 px-4 py-2.5 text-center text-base text-white"
+                  className="rounded-xl bg-white/[0.06] px-4 py-2.5 text-center text-base text-white"
                 />
                 <input
                   type="text"
                   placeholder="الإجابة الصحيحة"
                   value={customAns}
                   onChange={(e) => setCustomAns(e.target.value)}
-                  className="border border-white/20 bg-black/40 px-4 py-2.5 text-center text-base text-white"
+                  className="rounded-xl bg-white/[0.06] px-4 py-2.5 text-center text-base text-white"
                 />
               </div>
               <button
                 type="submit"
-                style={{ backgroundColor: config.highlightColor, color: '#070911' }}
-                className="mt-4 px-7 py-2.5 text-base font-black"
+                style={{ backgroundColor: config.highlightColor }}
+                className="mt-4 rounded-xl px-7 py-2.5 text-base font-black text-slate-950 hover:opacity-95"
               >
                 + إضافة وعرض السؤال
               </button>
