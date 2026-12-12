@@ -102,25 +102,25 @@ const LUXURY_THEMES: Record<
     label: "ذهب ملكي",
     primary: "#d4af37",
     primaryLight: "#f7e29c",
-    glow: "rgba(212, 175, 55, 0.42)",
+    glow: "rgba(212, 175, 55, 0.24)",
   },
   platinumSilver: {
     label: "بلاتين وكروم",
     primary: "#e2e8f0",
     primaryLight: "#ffffff",
-    glow: "rgba(226, 232, 240, 0.34)",
+    glow: "rgba(226, 232, 240, 0.2)",
   },
   imperialRuby: {
     label: "ياقوت ملكي",
     primary: "#e11d48",
     primaryLight: "#fda4af",
-    glow: "rgba(225, 29, 72, 0.38)",
+    glow: "rgba(225, 29, 72, 0.22)",
   },
   emeraldJade: {
     label: "زمردي فيروزي",
     primary: "#10b981",
     primaryLight: "#6ee7b7",
-    glow: "rgba(16, 185, 129, 0.38)",
+    glow: "rgba(16, 185, 129, 0.22)",
   },
 };
 
@@ -649,7 +649,7 @@ export default function Home() {
         : currentChoices[0];
 
   const cardPreviewUrl = createVisualCardDataUrl(
-    `AZ LIVE • رمز الغرفة ${roomCode}`,
+    `إيز لايف التفاعلية • رمز الغرفة ${roomCode}`,
     activeGame.name,
     `الجولة ${roundNumber} • ${activeTheme.label}`,
     activeGame.accentHex || activeTheme.primary
@@ -717,8 +717,8 @@ export default function Home() {
   };
 
   const fullScreenBackdropStyle: React.CSSProperties = {
-    backgroundImage: `radial-gradient(circle at 50% 15%, ${activeTheme.glow}, transparent 55%), linear-gradient(180deg, #07080c 0%, #0b0d14 50%, #06070a 100%)`,
-    boxShadow: `inset 0 0 140px -45px ${activeTheme.glow}`,
+    backgroundImage: `radial-gradient(circle at 50% 12%, ${activeTheme.glow}, transparent 36%), linear-gradient(180deg, #06070a 0%, #090b10 55%, #050608 100%)`,
+    boxShadow: `inset 0 0 110px -55px ${activeTheme.glow}`,
   };
 
   if (entryStage === "intro") {
@@ -726,44 +726,72 @@ export default function Home() {
       <main
         dir="rtl"
         style={fullScreenBackdropStyle}
-        className="min-h-screen w-full bg-neutral-950 text-neutral-100 flex flex-col justify-between p-6 md:p-10"
+        className="min-h-screen w-full bg-neutral-950 text-neutral-100 flex flex-col justify-between p-6 md:p-10 relative overflow-hidden"
       >
-        <div className="w-full flex items-center justify-between border-b border-white/10 pb-4">
+        <style>{`
+          @keyframes azShineSweep {
+            0% { transform: translateX(-160%) skewX(-22deg); }
+            60%, 100% { transform: translateX(260%) skewX(-22deg); }
+          }
+          @keyframes azFloatPulse {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-6px) scale(1.03); }
+          }
+          @keyframes azBorderGlow {
+            0%, 100% { box-shadow: 0 0 24px ${activeTheme.glow}, inset 0 0 18px ${activeTheme.glow}; }
+            50% { box-shadow: 0 0 42px ${activeTheme.glow}, inset 0 0 28px ${activeTheme.glow}; }
+          }
+          .az-shine-layer {
+            animation: azShineSweep 3.4s ease-in-out infinite;
+          }
+          .az-float-badge {
+            animation: azFloatPulse 3.6s ease-in-out infinite, azBorderGlow 3.6s ease-in-out infinite;
+          }
+        `}</style>
+
+        <div className="w-full flex items-center justify-between border-b border-white/10 pb-4 relative z-10">
           <span
             className="px-4 py-1.5 rounded-full text-xs font-extrabold border"
             style={{
               color: activeTheme.primaryLight,
               borderColor: activeTheme.primary,
-              backgroundColor: "rgba(255,255,255,0.05)",
+              backgroundColor: "rgba(255,255,255,0.04)",
             }}
           >
-            AZ LIVE • المشهد الافتتاحي
+            إيز لايف التفاعلية • المشهد الافتتاحي
           </span>
           <span className="text-xs text-neutral-400">
             رمز الغرفة: <strong className="text-white">{roomCode}</strong>
           </span>
         </div>
 
-        <div className="my-auto max-w-4xl mx-auto w-full text-center space-y-7 py-10">
+        <div className="my-auto w-full max-w-4xl mx-auto text-center space-y-7 py-10 relative z-10">
           <div
-            className="mx-auto w-24 h-24 rounded-3xl flex items-center justify-center text-3xl font-black border-2"
+            className="az-float-badge relative mx-auto w-28 h-28 rounded-3xl flex flex-col items-center justify-center border-2 overflow-hidden bg-neutral-900/90"
             style={{
               borderColor: activeTheme.primary,
               color: activeTheme.primaryLight,
-              backgroundColor: "rgba(255,255,255,0.04)",
-              boxShadow: `0 0 45px ${activeTheme.glow}`,
             }}
           >
-            AZ
+            <span className="pointer-events-none az-shine-layer absolute inset-y-0 w-14 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+            <span className="text-3xl font-black tracking-wider relative z-10">
+              AZ
+            </span>
+            <span className="text-[10px] font-bold text-neutral-300 mt-0.5 relative z-10">
+              إيز لايف
+            </span>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white">
-            منصة AZ LIVE التفاعلية
+          <h1
+            className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white mx-auto text-center"
+            style={{ textShadow: `0 0 28px ${activeTheme.glow}` }}
+          >
+            إيز لايف التفاعلية
           </h1>
 
-          <p className="text-base sm:text-lg md:text-xl text-neutral-300 max-w-2xl mx-auto leading-relaxed">
-            تجربة متكاملة لألعاب البث المباشر بواجهة داكنة فخمة تغطي كامل الشاشة،
-            وتضم 32 لعبة متنوعة جاهزة للتفاعل المباشر والفرق والأسئلة.
+          <p className="text-base sm:text-lg md:text-xl text-neutral-300 max-w-2xl mx-auto leading-relaxed text-center">
+            منصة متكاملة لألعاب البث المباشر بلمعة فخمة وحركة أنيقة على كامل
+            الشاشة، وتضم 32 لعبة متنوعة جاهزة للتفاعل المباشر والفرق والأسئلة.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -787,13 +815,14 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setEntryStage("welcome")}
-              className="px-9 py-4 rounded-2xl text-base md:text-lg font-black text-neutral-950 transition transform hover:scale-[1.02]"
+              className="relative overflow-hidden px-9 py-4 rounded-2xl text-base md:text-lg font-black text-neutral-950 transition transform hover:scale-[1.02]"
               style={{
                 backgroundColor: activeTheme.primaryLight,
-                boxShadow: `0 0 35px ${activeTheme.glow}`,
+                boxShadow: `0 0 28px ${activeTheme.glow}`,
               }}
             >
-              متابعة إلى رسالة الترحيب
+              <span className="pointer-events-none az-shine-layer absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+              <span className="relative z-10">متابعة إلى رسالة الترحيب</span>
             </button>
 
             <button
@@ -806,7 +835,7 @@ export default function Home() {
           </div>
         </div>
 
-        <footer className="w-full border-t border-white/10 pt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-400">
+        <footer className="w-full border-t border-white/10 pt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-400 relative z-10">
           <span>32 لعبة جاهزة • دعم فردي وفريقان و4 فرق</span>
           <span>الثيم النشط: {activeTheme.label}</span>
         </footer>
@@ -819,9 +848,19 @@ export default function Home() {
       <main
         dir="rtl"
         style={fullScreenBackdropStyle}
-        className="min-h-screen w-full bg-neutral-950 text-neutral-100 flex flex-col justify-between p-6 md:p-10"
+        className="min-h-screen w-full bg-neutral-950 text-neutral-100 flex flex-col justify-between p-6 md:p-10 relative overflow-hidden"
       >
-        <div className="w-full flex items-center justify-between border-b border-white/10 pb-4">
+        <style>{`
+          @keyframes azWelcomeShine {
+            0% { transform: translateX(-160%) skewX(-22deg); }
+            65%, 100% { transform: translateX(260%) skewX(-22deg); }
+          }
+          .az-welcome-shine {
+            animation: azWelcomeShine 3.8s ease-in-out infinite;
+          }
+        `}</style>
+
+        <div className="w-full flex items-center justify-between border-b border-white/10 pb-4 relative z-10">
           <button
             type="button"
             onClick={() => setEntryStage("intro")}
@@ -834,43 +873,51 @@ export default function Home() {
             style={{
               color: activeTheme.primaryLight,
               borderColor: activeTheme.primary,
-              backgroundColor: "rgba(255,255,255,0.05)",
+              backgroundColor: "rgba(255,255,255,0.04)",
             }}
           >
             رسالة الترحيب • رمز {roomCode}
           </span>
         </div>
 
-        <div className="my-auto max-w-4xl mx-auto w-full space-y-6 py-8">
-          <div className="bg-neutral-900/75 border border-white/10 rounded-3xl p-7 md:p-10 space-y-6">
-            <span className="inline-block text-xs font-bold px-3 py-1 rounded-full bg-white/5 text-neutral-300 border border-white/10">
+        <div className="my-auto w-full max-w-4xl mx-auto py-8 relative z-10">
+          <div
+            className="relative overflow-hidden bg-neutral-900/80 border rounded-3xl p-7 md:p-10 space-y-6 text-center"
+            style={{
+              borderColor: activeTheme.primary,
+              boxShadow: `0 0 35px ${activeTheme.glow}`,
+            }}
+          >
+            <span className="pointer-events-none az-welcome-shine absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+
+            <span className="inline-block text-xs font-bold px-3 py-1 rounded-full bg-white/5 text-neutral-300 border border-white/10 relative z-10">
               أهلاً بك في غرفة التحكم والبث
             </span>
 
-            <h1 className="text-3xl md:text-5xl font-black text-white">
-              مرحباً بك في منصة الألعاب التفاعلية
+            <h1 className="text-3xl md:text-5xl font-black text-white relative z-10">
+              مرحباً بك في إيز لايف التفاعلية
             </h1>
 
-            <p className="text-base md:text-lg text-neutral-300 leading-relaxed">
+            <p className="text-base md:text-lg text-neutral-300 leading-relaxed max-w-3xl mx-auto relative z-10">
               تم تجهيز المنصة بالكامل لتبدأ جولاتك بسلاسة: اختر أي لعبة من الـ 32
               لعبة المعتمدة، وحدد نظام اللعب (فردي، فريقان، أو 4 فرق)، وتحكم
               بالجولات والنقاط والخيارات وكشف الإجابات بوضوح على كامل الشاشة.
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-              <div className="bg-neutral-950/80 border border-neutral-800 rounded-2xl p-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 text-right relative z-10">
+              <div className="bg-neutral-950/85 border border-neutral-800 rounded-2xl p-4">
                 <div className="text-xl font-black text-white">32 لعبة</div>
                 <div className="text-xs text-neutral-400 mt-1">
                   مجموعة متكاملة من الألعاب والتحديات والأسئلة والمشاهير
                 </div>
               </div>
-              <div className="bg-neutral-950/80 border border-neutral-800 rounded-2xl p-4">
+              <div className="bg-neutral-950/85 border border-neutral-800 rounded-2xl p-4">
                 <div className="text-xl font-black text-white">3 أنظمة لعب</div>
                 <div className="text-xs text-neutral-400 mt-1">
                   لعب فردي، مواجهة فريقين، أو منافسة 4 فرق مع عداد نقاط
                 </div>
               </div>
-              <div className="bg-neutral-950/80 border border-neutral-800 rounded-2xl p-4">
+              <div className="bg-neutral-950/85 border border-neutral-800 rounded-2xl p-4">
                 <div className="text-xl font-black text-white">حفظ تلقائي</div>
                 <div className="text-xs text-neutral-400 mt-1">
                   احتفاظ بالإعدادات واللعبة المختارة والجولة والنتائج تلقائياً
@@ -878,14 +925,14 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="pt-3 flex flex-wrap items-center gap-4">
+            <div className="pt-3 flex flex-wrap items-center justify-center gap-4 relative z-10">
               <button
                 type="button"
                 onClick={() => setEntryStage("games")}
                 className="px-8 py-4 rounded-2xl text-base md:text-lg font-black text-neutral-950 transition transform hover:scale-[1.02]"
                 style={{
                   backgroundColor: activeTheme.primaryLight,
-                  boxShadow: `0 0 30px ${activeTheme.glow}`,
+                  boxShadow: `0 0 28px ${activeTheme.glow}`,
                 }}
               >
                 الدخول إلى قائمة الـ 32 لعبة
@@ -894,7 +941,7 @@ export default function Home() {
           </div>
         </div>
 
-        <footer className="w-full border-t border-white/10 pt-4 flex items-center justify-between text-xs text-neutral-400">
+        <footer className="w-full border-t border-white/10 pt-4 flex items-center justify-between text-xs text-neutral-400 relative z-10">
           <span>الخطوة 2 من 3 • رسالة الترحيب</span>
           <span>اللعبة الحالية: {activeGame.name}</span>
         </footer>
@@ -920,7 +967,7 @@ export default function Home() {
                   backgroundColor: "rgba(255,255,255,0.04)",
                 }}
               >
-                AZ LIVE • 32 لعبة
+                إيز لايف التفاعلية • 32 لعبة
               </span>
               <span className="text-xs text-neutral-400">
                 رمز البث: <strong className="text-neutral-200">{roomCode}</strong>
@@ -941,7 +988,7 @@ export default function Home() {
               </button>
             </div>
             <h1 className="text-2xl md:text-3xl font-extrabold text-white mt-2">
-              منصة ألعاب البث المباشر التفاعلية
+              إيز لايف التفاعلية
             </h1>
           </div>
 
