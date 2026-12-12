@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 
+type EntryStage = "intro" | "welcome" | "games";
+
 type GameItem = {
   id: string;
   name: string;
@@ -538,6 +540,7 @@ function createVisualCardDataUrl(
 }
 
 export default function Home() {
+  const [entryStage, setEntryStage] = useState<EntryStage>("intro");
   const [selectedGameId, setSelectedGameId] = useState<string>(GAMES[0].id);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [themeKey, setThemeKey] = useState<LuxuryThemeKey>("royalGold");
@@ -660,7 +663,11 @@ export default function Home() {
     setStarIndex((i) => i + 1);
   };
 
-  const updateScore = (delta: number, teamIdx = 0, side: "right" | "left" = "right") => {
+  const updateScore = (
+    delta: number,
+    teamIdx = 0,
+    side: "right" | "left" = "right"
+  ) => {
     setMatchConfig((prev) => {
       if (prev.playSystem === "solo") {
         return {
@@ -709,18 +716,202 @@ export default function Home() {
     }));
   };
 
+  const fullScreenBackdropStyle: React.CSSProperties = {
+    backgroundImage: `radial-gradient(circle at 50% 15%, ${activeTheme.glow}, transparent 55%), linear-gradient(180deg, #07080c 0%, #0b0d14 50%, #06070a 100%)`,
+    boxShadow: `inset 0 0 140px -45px ${activeTheme.glow}`,
+  };
+
+  if (entryStage === "intro") {
+    return (
+      <main
+        dir="rtl"
+        style={fullScreenBackdropStyle}
+        className="min-h-screen w-full bg-neutral-950 text-neutral-100 flex flex-col justify-between p-6 md:p-10"
+      >
+        <div className="w-full flex items-center justify-between border-b border-white/10 pb-4">
+          <span
+            className="px-4 py-1.5 rounded-full text-xs font-extrabold border"
+            style={{
+              color: activeTheme.primaryLight,
+              borderColor: activeTheme.primary,
+              backgroundColor: "rgba(255,255,255,0.05)",
+            }}
+          >
+            AZ LIVE • المشهد الافتتاحي
+          </span>
+          <span className="text-xs text-neutral-400">
+            رمز الغرفة: <strong className="text-white">{roomCode}</strong>
+          </span>
+        </div>
+
+        <div className="my-auto max-w-4xl mx-auto w-full text-center space-y-7 py-10">
+          <div
+            className="mx-auto w-24 h-24 rounded-3xl flex items-center justify-center text-3xl font-black border-2"
+            style={{
+              borderColor: activeTheme.primary,
+              color: activeTheme.primaryLight,
+              backgroundColor: "rgba(255,255,255,0.04)",
+              boxShadow: `0 0 45px ${activeTheme.glow}`,
+            }}
+          >
+            AZ
+          </div>
+
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white">
+            منصة AZ LIVE التفاعلية
+          </h1>
+
+          <p className="text-base sm:text-lg md:text-xl text-neutral-300 max-w-2xl mx-auto leading-relaxed">
+            تجربة متكاملة لألعاب البث المباشر بواجهة داكنة فخمة تغطي كامل الشاشة،
+            وتضم 32 لعبة متنوعة جاهزة للتفاعل المباشر والفرق والأسئلة.
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            {(Object.keys(LUXURY_THEMES) as LuxuryThemeKey[]).map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setThemeKey(key)}
+                className={`px-4 py-2 rounded-xl text-xs font-bold border transition ${
+                  themeKey === key
+                    ? "bg-white text-neutral-950 border-white"
+                    : "bg-neutral-900/90 text-neutral-300 border-neutral-700 hover:border-neutral-500"
+                }`}
+              >
+                {LUXURY_THEMES[key].label}
+              </button>
+            ))}
+          </div>
+
+          <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
+            <button
+              type="button"
+              onClick={() => setEntryStage("welcome")}
+              className="px-9 py-4 rounded-2xl text-base md:text-lg font-black text-neutral-950 transition transform hover:scale-[1.02]"
+              style={{
+                backgroundColor: activeTheme.primaryLight,
+                boxShadow: `0 0 35px ${activeTheme.glow}`,
+              }}
+            >
+              متابعة إلى رسالة الترحيب
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setEntryStage("games")}
+              className="px-7 py-4 rounded-2xl text-sm md:text-base font-bold bg-neutral-900/90 text-white border border-neutral-700 hover:border-neutral-500 transition"
+            >
+              دخول سريع إلى الـ 32 لعبة
+            </button>
+          </div>
+        </div>
+
+        <footer className="w-full border-t border-white/10 pt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-400">
+          <span>32 لعبة جاهزة • دعم فردي وفريقان و4 فرق</span>
+          <span>الثيم النشط: {activeTheme.label}</span>
+        </footer>
+      </main>
+    );
+  }
+
+  if (entryStage === "welcome") {
+    return (
+      <main
+        dir="rtl"
+        style={fullScreenBackdropStyle}
+        className="min-h-screen w-full bg-neutral-950 text-neutral-100 flex flex-col justify-between p-6 md:p-10"
+      >
+        <div className="w-full flex items-center justify-between border-b border-white/10 pb-4">
+          <button
+            type="button"
+            onClick={() => setEntryStage("intro")}
+            className="px-4 py-1.5 rounded-xl text-xs font-bold bg-neutral-900 text-neutral-200 border border-neutral-700 hover:border-neutral-500 transition"
+          >
+            ← الرجوع للمنظر الافتتاحي
+          </button>
+          <span
+            className="px-4 py-1.5 rounded-full text-xs font-extrabold border"
+            style={{
+              color: activeTheme.primaryLight,
+              borderColor: activeTheme.primary,
+              backgroundColor: "rgba(255,255,255,0.05)",
+            }}
+          >
+            رسالة الترحيب • رمز {roomCode}
+          </span>
+        </div>
+
+        <div className="my-auto max-w-4xl mx-auto w-full space-y-6 py-8">
+          <div className="bg-neutral-900/75 border border-white/10 rounded-3xl p-7 md:p-10 space-y-6">
+            <span className="inline-block text-xs font-bold px-3 py-1 rounded-full bg-white/5 text-neutral-300 border border-white/10">
+              أهلاً بك في غرفة التحكم والبث
+            </span>
+
+            <h1 className="text-3xl md:text-5xl font-black text-white">
+              مرحباً بك في منصة الألعاب التفاعلية
+            </h1>
+
+            <p className="text-base md:text-lg text-neutral-300 leading-relaxed">
+              تم تجهيز المنصة بالكامل لتبدأ جولاتك بسلاسة: اختر أي لعبة من الـ 32
+              لعبة المعتمدة، وحدد نظام اللعب (فردي، فريقان، أو 4 فرق)، وتحكم
+              بالجولات والنقاط والخيارات وكشف الإجابات بوضوح على كامل الشاشة.
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+              <div className="bg-neutral-950/80 border border-neutral-800 rounded-2xl p-4">
+                <div className="text-xl font-black text-white">32 لعبة</div>
+                <div className="text-xs text-neutral-400 mt-1">
+                  مجموعة متكاملة من الألعاب والتحديات والأسئلة والمشاهير
+                </div>
+              </div>
+              <div className="bg-neutral-950/80 border border-neutral-800 rounded-2xl p-4">
+                <div className="text-xl font-black text-white">3 أنظمة لعب</div>
+                <div className="text-xs text-neutral-400 mt-1">
+                  لعب فردي، مواجهة فريقين، أو منافسة 4 فرق مع عداد نقاط
+                </div>
+              </div>
+              <div className="bg-neutral-950/80 border border-neutral-800 rounded-2xl p-4">
+                <div className="text-xl font-black text-white">حفظ تلقائي</div>
+                <div className="text-xs text-neutral-400 mt-1">
+                  احتفاظ بالإعدادات واللعبة المختارة والجولة والنتائج تلقائياً
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={() => setEntryStage("games")}
+                className="px-8 py-4 rounded-2xl text-base md:text-lg font-black text-neutral-950 transition transform hover:scale-[1.02]"
+                style={{
+                  backgroundColor: activeTheme.primaryLight,
+                  boxShadow: `0 0 30px ${activeTheme.glow}`,
+                }}
+              >
+                الدخول إلى قائمة الـ 32 لعبة
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <footer className="w-full border-t border-white/10 pt-4 flex items-center justify-between text-xs text-neutral-400">
+          <span>الخطوة 2 من 3 • رسالة الترحيب</span>
+          <span>اللعبة الحالية: {activeGame.name}</span>
+        </footer>
+      </main>
+    );
+  }
+
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-neutral-950 text-neutral-100 p-4 md:p-8"
-      style={{
-        boxShadow: `inset 0 0 120px -40px ${activeTheme.glow}`,
-      }}
+      style={fullScreenBackdropStyle}
+      className="min-h-screen w-full bg-neutral-950 text-neutral-100 p-4 md:p-8"
     >
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="w-full space-y-6">
         <header className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-neutral-800 pb-5">
           <div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <span
                 className="px-3 py-1 rounded-full text-xs font-bold border"
                 style={{
@@ -734,6 +925,20 @@ export default function Home() {
               <span className="text-xs text-neutral-400">
                 رمز البث: <strong className="text-neutral-200">{roomCode}</strong>
               </span>
+              <button
+                type="button"
+                onClick={() => setEntryStage("welcome")}
+                className="px-3 py-1 rounded-full text-xs font-bold bg-neutral-900 text-neutral-300 border border-neutral-700 hover:border-neutral-500 transition"
+              >
+                رسالة الترحيب
+              </button>
+              <button
+                type="button"
+                onClick={() => setEntryStage("intro")}
+                className="px-3 py-1 rounded-full text-xs font-bold bg-neutral-900 text-neutral-300 border border-neutral-700 hover:border-neutral-500 transition"
+              >
+                المشهد الافتتاحي
+              </button>
             </div>
             <h1 className="text-2xl md:text-3xl font-extrabold text-white mt-2">
               منصة ألعاب البث المباشر التفاعلية
@@ -880,8 +1085,8 @@ export default function Home() {
               <div className="flex flex-wrap items-center gap-2">
                 {matchConfig.fourTeamsNames.map((tName, idx) => (
                   <div
-                    key={tName}
-                    className="flex items-center gap-2 bg-neutral-950 border border-neutral-800 px-2.5 py-1.5 rounded-xl"
+                    key={tName + idx}
+                    className="flex items-center gap-2 bg-neutral-950 border border-neutral-800 px-3 py-1.5 rounded-xl"
                   >
                     <span className="text-xs text-neutral-300">{tName}:</span>
                     <span className="font-bold text-amber-400">
@@ -890,14 +1095,14 @@ export default function Home() {
                     <button
                       type="button"
                       onClick={() => updateScore(1, idx)}
-                      className="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-xs font-bold"
+                      className="px-2 py-0.5 rounded bg-emerald-600 text-white text-xs font-bold"
                     >
                       +1
                     </button>
                     <button
                       type="button"
                       onClick={() => updateScore(-1, idx)}
-                      className="px-1.5 py-0.5 rounded bg-rose-600 text-white text-xs font-bold"
+                      className="px-2 py-0.5 rounded bg-rose-600 text-white text-xs font-bold"
                     >
                       -1
                     </button>
@@ -909,31 +1114,158 @@ export default function Home() {
             <button
               type="button"
               onClick={resetAllScores}
-              className="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs font-semibold text-neutral-200"
+              className="px-3 py-1.5 rounded-xl text-xs font-bold bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700"
             >
               تصفير النقاط
             </button>
           </div>
         </section>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <section className="lg:col-span-5 bg-neutral-900/75 border border-neutral-800 rounded-2xl p-4 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-white">
-                الألعاب ({filteredGames.length} / {GAMES.length})
-              </h2>
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="ابحث بالاسم أو الرقم..."
-                className="w-44 md:w-52 bg-neutral-950 border border-neutral-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder:text-neutral-500 focus:outline-none focus:border-amber-400"
-              />
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <section className="xl:col-span-7 bg-neutral-900/80 border border-neutral-800 rounded-2xl p-5 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span className="text-xs font-bold text-amber-400">
+                  لعبة رقم {activeGame.code} • {activeGame.tag}
+                </span>
+                <h2 className="text-2xl font-extrabold text-white mt-1">
+                  {activeGame.name}
+                </h2>
+              </div>
+              <span className="text-xs text-neutral-400 bg-neutral-950 border border-neutral-800 px-3 py-1.5 rounded-xl">
+                الجولة: <strong className="text-white">{roundNumber}</strong>
+              </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[560px] overflow-y-auto pr-1">
+            <p className="text-sm text-neutral-300 leading-relaxed">
+              {activeGame.description}
+            </p>
+
+            <div className="space-y-2">
+              <div className="text-xs font-bold text-neutral-400">
+                {activeGame.modesTitle}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {activeGame.modes.map((m, idx) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => {
+                      setSelectedModeIndex(idx);
+                      setSelectedChoice(null);
+                      setRevealAnswer(false);
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                      selectedModeIndex === idx
+                        ? "bg-amber-500 text-neutral-950 border-amber-400"
+                        : "bg-neutral-950 text-neutral-300 border-neutral-800 hover:border-neutral-600"
+                    }`}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-neutral-950 border border-neutral-800 rounded-2xl p-4 space-y-4">
+              <div className="text-sm md:text-base font-bold text-white">
+                {currentQuestionText}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {currentChoices.map((opt) => {
+                  const isSelected = selectedChoice === opt;
+                  const isCorrect = revealAnswer && opt === currentCorrectAnswer;
+                  const isWrongSelected =
+                    revealAnswer && isSelected && opt !== currentCorrectAnswer;
+
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => setSelectedChoice(opt)}
+                      className={`p-3 rounded-xl text-right text-sm font-bold border transition ${
+                        isCorrect
+                          ? "bg-emerald-950/90 border-emerald-500 text-emerald-200"
+                          : isWrongSelected
+                            ? "bg-rose-950/90 border-rose-500 text-rose-200"
+                            : isSelected
+                              ? "bg-neutral-800 border-amber-400 text-white"
+                              : "bg-neutral-900 border-neutral-800 text-neutral-200 hover:border-neutral-600"
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {revealAnswer && (
+                <div className="p-3 rounded-xl bg-emerald-950/50 border border-emerald-700/60 text-xs md:text-sm text-emerald-300 font-bold">
+                  الإجابة الصحيحة: {currentCorrectAnswer}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <span className="text-xs text-neutral-400">
+                  {activeGame.autoSystemLabel}
+                </span>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setRevealAnswer((v) => !v)}
+                    className="px-4 py-2 rounded-xl text-xs font-bold bg-neutral-800 hover:bg-neutral-700 text-white border border-neutral-700"
+                  >
+                    {revealAnswer ? "إخفاء الإجابة" : "كشف الإجابة"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextRound}
+                    className="px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-neutral-950"
+                  >
+                    الجولة التالية
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950">
+              <img
+                src={cardPreviewUrl}
+                alt={activeGame.name}
+                className="w-full h-auto block"
+              />
+            </div>
+          </section>
+
+          <aside className="xl:col-span-5 bg-neutral-900/80 border border-neutral-800 rounded-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-lg font-extrabold text-white">
+                قائمة الألعاب ({filteredGames.length} / {GAMES.length})
+              </h2>
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="text-xs text-amber-400 hover:underline"
+                >
+                  مسح البحث
+                </button>
+              )}
+            </div>
+
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="ابحث باسم اللعبة أو رقمها (01 - 32)..."
+              className="w-full rounded-xl bg-neutral-950 border border-neutral-800 focus:border-amber-400 outline-none px-4 py-2.5 text-sm text-white placeholder:text-neutral-500"
+            />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[680px] overflow-y-auto pl-1">
               {filteredGames.map((game) => {
-                const selected = game.id === activeGame.id;
+                const isActive = game.id === activeGame.id;
                 return (
                   <button
                     key={game.id}
@@ -944,150 +1276,37 @@ export default function Home() {
                       setSelectedChoice(null);
                       setRevealAnswer(false);
                     }}
-                    className={`text-right p-3 rounded-xl border transition ${
-                      selected
-                        ? "bg-neutral-800 text-white"
-                        : "bg-neutral-950/80 border-neutral-800 text-neutral-300 hover:border-neutral-700"
-                    }`}
                     style={{
-                      borderColor: selected
+                      borderColor: isActive
                         ? game.accentHex || activeTheme.primary
                         : undefined,
+                      backgroundColor: isActive
+                        ? game.accentSoft || "rgba(255,255,255,0.06)"
+                        : undefined,
                     }}
+                    className={`text-right p-3.5 rounded-xl border transition space-y-1 ${
+                      isActive
+                        ? "text-white"
+                        : "bg-neutral-950/90 border-neutral-800 text-neutral-300 hover:border-neutral-600"
+                    }`}
                   >
-                    <div className="flex items-center justify-between text-[11px] text-neutral-400 mb-1">
-                      <span className="font-mono font-bold">#{game.code}</span>
-                      <span>{game.tag}</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-extrabold text-sm text-white">
+                        {game.name}
+                      </span>
+                      <span
+                        className="text-xs font-black px-2 py-0.5 rounded-md bg-neutral-900 border border-neutral-800"
+                        style={{ color: game.accentHex || activeTheme.primaryLight }}
+                      >
+                        {game.code}
+                      </span>
                     </div>
-                    <div className="font-bold text-sm truncate">{game.name}</div>
+                    <div className="text-[11px] text-neutral-400">{game.tag}</div>
                   </button>
                 );
               })}
             </div>
-          </section>
-
-          <section className="lg:col-span-7 space-y-6">
-            <div className="bg-neutral-900/80 border border-neutral-800 rounded-2xl p-5 space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-neutral-800 pb-4">
-                <div>
-                  <span
-                    className="inline-block text-xs font-bold px-2.5 py-1 rounded-full border mb-2"
-                    style={{
-                      color: activeGame.accentHex || activeTheme.primaryLight,
-                      borderColor: activeGame.accentHex || activeTheme.primary,
-                      backgroundColor: activeGame.accentSoft,
-                    }}
-                  >
-                    لعبة #{activeGame.code} • {activeGame.autoSystemLabel}
-                  </span>
-                  <h2 className="text-2xl font-extrabold text-white">
-                    {activeGame.name}
-                  </h2>
-                  <p className="text-sm text-neutral-400 mt-1">
-                    {activeGame.description}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2 self-start sm:self-center">
-                  <span className="text-xs px-3 py-1.5 rounded-lg bg-neutral-950 border border-neutral-800 text-neutral-300 font-semibold">
-                    الجولة #{roundNumber}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleNextRound}
-                    className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-neutral-950 text-xs font-extrabold transition"
-                  >
-                    الجولة التالية
-                  </button>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="text-xs font-bold text-neutral-400">
-                  {activeGame.modesTitle}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {activeGame.modes.map((m, idx) => (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => setSelectedModeIndex(idx)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                        selectedModeIndex === idx
-                          ? "bg-white text-neutral-950 border-white"
-                          : "bg-neutral-950 text-neutral-300 border-neutral-800 hover:border-neutral-600"
-                      }`}
-                    >
-                      {m}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="bg-neutral-950 border border-neutral-800 rounded-2xl p-4 space-y-4">
-                <div className="text-base font-bold text-white leading-relaxed">
-                  {currentQuestionText}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {currentChoices.map((choice) => {
-                    const isPicked = selectedChoice === choice;
-                    const isRight = choice === currentCorrectAnswer;
-                    let btnStyle =
-                      "bg-neutral-900 border-neutral-800 text-neutral-200 hover:border-neutral-600";
-                    if (revealAnswer && isRight) {
-                      btnStyle =
-                        "bg-emerald-950/80 border-emerald-500 text-emerald-200";
-                    } else if (isPicked && revealAnswer && !isRight) {
-                      btnStyle = "bg-rose-950/80 border-rose-500 text-rose-200";
-                    } else if (isPicked) {
-                      btnStyle =
-                        "bg-amber-500/15 border-amber-400 text-amber-200";
-                    }
-                    return (
-                      <button
-                        key={choice}
-                        type="button"
-                        onClick={() => setSelectedChoice(choice)}
-                        className={`text-right px-4 py-3 rounded-xl border text-sm font-semibold transition ${btnStyle}`}
-                      >
-                        {choice}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-neutral-800/80">
-                  <button
-                    type="button"
-                    onClick={() => setRevealAnswer((v) => !v)}
-                    className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-xs font-bold text-white"
-                  >
-                    {revealAnswer ? "إخفاء الإجابة" : "كشف الإجابة الصحيحة"}
-                  </button>
-
-                  {revealAnswer && (
-                    <div className="text-sm font-bold text-emerald-400">
-                      الإجابة الصحيحة: {currentCorrectAnswer}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-neutral-900/80 border border-neutral-800 rounded-2xl p-4">
-              <div className="text-xs font-bold text-neutral-400 mb-3">
-                بطاقة العرض المباشر (جاهزة لمشاركة الشاشة)
-              </div>
-              <div className="rounded-xl overflow-hidden border border-neutral-800 bg-neutral-950">
-                <img
-                  src={cardPreviewUrl}
-                  alt={activeGame.name}
-                  className="w-full h-auto block"
-                />
-              </div>
-            </div>
-          </section>
+          </aside>
         </div>
       </div>
     </main>
