@@ -43,14 +43,14 @@ interface BrandConfig {
   fontScale: number;
 }
 
-const STORAGE_KEY = 'az_live_games_v4_state';
+const STORAGE_KEY = 'az_live_games_v5_state';
 
 const DEFAULT_CONFIG: BrandConfig = {
   siteTitle: 'منصة AZ التفاعلية للبث المباشر',
-  subtitle: 'عرض كامل الشاشة • تفاعل مباشر داخل الجولة • الفضي والبنفسجي والأزرق والذهبي والرمادي',
+  subtitle: 'تناغم الفضي والبنفسجي والأزرق والذهبي والرمادي • جولات حية ولمعات ملكية وبنوك أسئلة مستقلة',
   welcomeTitle: 'مرحباً بكم في منصة AZ للبث المباشر',
   welcomeBody:
-    'واجهة كاملة الشاشة مصممة للبث المباشر مع 33 لعبة، تفاعل فوري للمؤقت وردود الفعل داخل الجولة، وبنوك أسئلة مستقلة بدون تكرار.',
+    'تجربة بث تفاعلية متكاملة بلمعات فخمة وتوزيع مريح على كامل الشاشة: أحداث جولات حية، مؤقت فوري، فرق مرنة، و33 لعبة بأسئلة مستقلة بدون تكرار.',
   welcomeButton: 'الدخول إلى قاعة الألعاب ←',
   platinumBannerText: 'AZ PLATINUM CHROME • إصدار البث الملكي',
   silverColor: '#cbd5e1',
@@ -761,11 +761,11 @@ const GAMES: GameItem[] = [
   },
 ];
 
-const FUN_CARDS = [
-  'بطاقة ضحك: الإجابة الغلط تكسب تصفيق +25 نقطة معنوية',
-  'بطاقة سرعة: أول من يجاوب صح يأخذ +100 نقطة إضافية',
-  'بطاقة مقلب: لو جاوبت غلط لازم تبرر بثقة لمدة 5 ثوانٍ',
-  'بطاقة ذهبية: مضاعفة نقاط الجولة القادمة للفرق',
+const STAGE_EVENTS = [
+  'حدث الجولة: نبض الجمهور مشتعل — الإجابة الصحيحة تمنح +100 نقطة',
+  'حدث الجولة: مقلب اللحظة — الإجابة الغلط تكسب تصفيقاً وضحكاً جماعياً',
+  'حدث الجولة: سباق الثواني — اضغط المؤقت واختبر سرعة البديهة',
+  'حدث الجولة: بريق البلاتين والذهب — ركّز قبل اختيارك الأخير',
 ];
 
 function getBankForTopic(topic: TopicKey): QuestionItem[] {
@@ -811,8 +811,9 @@ export default function HomePage() {
   const [secondsLeft, setSecondsLeft] = useState<number>(30);
   const [timerRunning, setTimerRunning] = useState<boolean>(false);
   const [hypeCount, setHypeCount] = useState<number>(0);
-  const [lastReaction, setLastReaction] = useState<string>('جاهز لتفاعل البث');
-  const [activeCardText, setActiveCardText] = useState<string>(FUN_CARDS[0]);
+  const [lastReaction, setLastReaction] = useState<string>('لمعان البث جاهز');
+  const [stageEvent, setStageEvent] = useState<string>(STAGE_EVENTS[0]);
+  const [eventSpinning, setEventSpinning] = useState<boolean>(false);
 
   const [customQ, setCustomQ] = useState<string>('');
   const [customOpts, setCustomOpts] = useState<string>('خيار 1, خيار 2, خيار 3, خيار 4');
@@ -902,10 +903,13 @@ export default function HomePage() {
     setLastReaction(label);
   };
 
-  const drawFunCard = () => {
-    const next = FUN_CARDS[Math.floor(Math.random() * FUN_CARDS.length)];
-    setActiveCardText(next);
-    setLastReaction('تم سحب بطاقة تفاعلية جديدة');
+  const spinStageEvent = () => {
+    setEventSpinning(true);
+    const next = STAGE_EVENTS[Math.floor(Math.random() * STAGE_EVENTS.length)];
+    setStageEvent(next);
+    setHypeCount((c) => c + 1);
+    setLastReaction('تحديث حدث الجولة ✨');
+    window.setTimeout(() => setEventSpinning(false), 650);
   };
 
   const addScore = (index: number, delta: number) => {
@@ -967,6 +971,10 @@ export default function HomePage() {
           0% { transform: rotate(0deg); }
           100% { transform: rotate(360deg); }
         }
+        @keyframes auraPulse {
+          0%, 100% { opacity: 0.34; transform: scale(1); }
+          50% { opacity: 0.52; transform: scale(1.04); }
+        }
         .platinum-shine {
           position: relative;
           overflow: hidden;
@@ -974,17 +982,17 @@ export default function HomePage() {
         .platinum-shine::after {
           content: "";
           position: absolute;
-          top: -30%;
-          bottom: -30%;
-          width: 38%;
+          top: -35%;
+          bottom: -35%;
+          width: 40%;
           background: linear-gradient(
             90deg,
             transparent,
-            rgba(255, 255, 255, 0.55),
+            rgba(255, 255, 255, 0.62),
             rgba(226, 232, 240, 0.35),
             transparent
           );
-          animation: platinumSweep 2.8s linear infinite;
+          animation: platinumSweep 2.7s linear infinite;
           pointer-events: none;
         }
         .chrome-text {
@@ -1004,12 +1012,16 @@ export default function HomePage() {
         .az-circle-orbit {
           animation: ringRotate 14s linear infinite;
         }
+        .ambient-aura {
+          animation: auraPulse 6s ease-in-out infinite;
+        }
       `}</style>
 
+      {/* لمعات خلفية موحدة ومتناسقة */}
       <div
-        className="pointer-events-none fixed inset-0 z-0 opacity-35"
+        className="ambient-aura pointer-events-none fixed inset-0 z-0"
         style={{
-          background: `radial-gradient(circle at 50% 15%, ${config.purpleColor}28 0%, transparent 45%), radial-gradient(circle at 15% 80%, ${config.blueColor}24 0%, transparent 45%), radial-gradient(circle at 88% 82%, ${config.goldColor}20 0%, transparent 45%)`,
+          background: `radial-gradient(circle at 50% 14%, ${config.purpleColor}33 0%, transparent 46%), radial-gradient(circle at 18% 78%, ${config.blueColor}2c 0%, transparent 45%), radial-gradient(circle at 84% 76%, ${config.goldColor}26 0%, transparent 45%)`,
         }}
       />
 
@@ -1058,7 +1070,7 @@ export default function HomePage() {
               style={{
                 background: `linear-gradient(135deg, ${config.blueColor}, ${config.purpleColor})`,
               }}
-              className="rounded-xl px-4 py-2 text-sm font-black text-white shadow hover:opacity-95"
+              className="platinum-shine rounded-xl px-4 py-2 text-sm font-black text-white shadow hover:opacity-95"
             >
               الألعاب (33)
             </button>
@@ -1158,21 +1170,23 @@ export default function HomePage() {
             <div
               style={{
                 backgroundColor: `${config.panelColor}f5`,
-                borderColor: `${config.silverColor}55`,
-                boxShadow: `0 20px 60px rgba(0,0,0,0.55), 0 0 36px ${config.purpleColor}29`,
+                borderColor: `${config.silverColor}66`,
+                boxShadow: `0 24px 64px rgba(0,0,0,0.58), 0 0 42px ${config.purpleColor}30`,
               }}
-              className="w-full max-w-4xl rounded-[2.25rem] border-2 p-8 sm:p-11"
+              className="platinum-shine w-full max-w-4xl rounded-[2.25rem] border-2 p-8 sm:p-11"
             >
+              {/* الشريط البلاتيني الكروم المتحرك فوق اللوجو الدائري */}
               <div
                 style={{
-                  background: `linear-gradient(90deg, ${config.grayColor}33, ${config.silverColor}44, ${config.purpleColor}33)`,
-                  borderColor: `${config.silverColor}88`,
+                  background: `linear-gradient(90deg, ${config.grayColor}33, ${config.silverColor}48, ${config.purpleColor}33)`,
+                  borderColor: `${config.silverColor}99`,
                 }}
                 className="platinum-shine mx-auto mb-7 inline-flex items-center justify-center rounded-full border px-6 py-2 text-sm sm:text-base font-black tracking-wide"
               >
                 <span className="chrome-text">{config.platinumBannerText}</span>
               </div>
 
+              {/* الشعار الدائري AZ */}
               <div className="relative mx-auto mb-7 flex h-40 w-40 items-center justify-center">
                 <div
                   style={{
@@ -1186,7 +1200,7 @@ export default function HomePage() {
                 <div
                   style={{
                     background: `radial-gradient(circle at 30% 25%, #ffffff 0%, ${config.silverColor} 42%, ${config.grayColor} 100%)`,
-                    boxShadow: `0 0 28px ${config.silverColor}55`,
+                    boxShadow: `0 0 32px ${config.silverColor}66`,
                   }}
                   className="platinum-shine relative flex h-32 w-32 items-center justify-center rounded-full border-2 border-white text-5xl font-black text-slate-950"
                 >
@@ -1237,7 +1251,7 @@ export default function HomePage() {
                 backgroundColor: `${config.panelColor}f5`,
                 borderColor: `${config.grayColor}66`,
               }}
-              className="flex w-full flex-wrap items-center justify-between gap-4 rounded-3xl border-2 p-6"
+              className="platinum-shine flex w-full flex-wrap items-center justify-between gap-4 rounded-3xl border-2 p-6"
             >
               <div>
                 <div className="mb-2 inline-flex rounded-full border border-slate-500/50 bg-slate-800/80 px-4 py-1 text-xs sm:text-sm font-black">
@@ -1287,9 +1301,9 @@ export default function HomePage() {
                   style={{
                     backgroundColor: config.panelColor,
                     borderColor: `${game.accent}aa`,
-                    boxShadow: `0 10px 28px ${game.glow}`,
+                    boxShadow: `0 12px 30px ${game.glow}`,
                   }}
-                  className="group flex flex-col justify-between rounded-3xl border-2 p-5 text-right transition hover:-translate-y-1"
+                  className="platinum-shine group flex flex-col justify-between rounded-3xl border-2 p-5 text-right transition hover:-translate-y-1"
                 >
                   <div>
                     <div className="mb-3 flex items-center justify-between gap-2">
@@ -1324,7 +1338,7 @@ export default function HomePage() {
                     style={{ color: game.accent }}
                     className="mt-5 flex items-center justify-between border-t border-slate-700/70 pt-3 text-sm font-black"
                   >
-                    <span>بدء اللعبة</span>
+                    <span>دخول الجولة</span>
                     <span>←</span>
                   </div>
                 </button>
@@ -1335,14 +1349,14 @@ export default function HomePage() {
 
         {stage === 'play' && (
           <section className="w-full space-y-5 text-right">
-            {/* شريط علوي كامل العرض للعبة */}
+            {/* شريط علوي لامع للعبة مع خروج صريح */}
             <div
               style={{
                 backgroundColor: `${config.panelColor}f8`,
                 borderColor: `${activeGame.accent}bb`,
                 boxShadow: `0 14px 36px ${activeGame.glow}`,
               }}
-              className="flex w-full flex-wrap items-center justify-between gap-4 rounded-3xl border-2 p-5"
+              className="platinum-shine flex w-full flex-wrap items-center justify-between gap-4 rounded-3xl border-2 p-5"
             >
               <div className="flex flex-wrap items-center gap-3">
                 <span
@@ -1377,7 +1391,7 @@ export default function HomePage() {
               </button>
             </div>
 
-            {/* منطقة التفاعل الحي داخل اللعبة (مؤقت + ردود فعل + بطاقة مقلب/حظ) */}
+            {/* ساحة الجولة التفاعلية (مؤقت + حدث جولة حي + ردود فعل) */}
             <div
               style={{
                 backgroundColor: config.panelColor,
@@ -1385,9 +1399,9 @@ export default function HomePage() {
               }}
               className="grid w-full grid-cols-1 gap-4 rounded-3xl border-2 p-5 lg:grid-cols-12"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-700/80 bg-slate-900/80 p-4 lg:col-span-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-700/80 bg-slate-900/80 p-4 lg:col-span-4">
                 <div>
-                  <div className="text-xs font-bold text-slate-400">مؤقت الجولة المباشر</div>
+                  <div className="text-xs font-bold text-slate-400">مؤقت الجولة</div>
                   <div
                     style={{ color: secondsLeft <= 7 ? '#f43f5e' : config.goldColor }}
                     className="text-3xl font-black"
@@ -1395,7 +1409,7 @@ export default function HomePage() {
                     {secondsLeft} ثانية
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => setTimerRunning((r) => !r)}
@@ -1404,7 +1418,7 @@ export default function HomePage() {
                     }}
                     className="rounded-xl px-4 py-2 text-sm font-black text-white"
                   >
-                    {timerRunning ? 'إيقاف' : 'بدء المؤقت'}
+                    {timerRunning ? 'إيقاف' : 'بدء'}
                   </button>
                   <button
                     type="button"
@@ -1412,57 +1426,65 @@ export default function HomePage() {
                       setTimerRunning(false);
                       setSecondsLeft(30);
                     }}
-                    className="rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-2 text-sm font-bold text-slate-200"
+                    className="rounded-xl border border-slate-600 bg-slate-800 px-3 py-2 text-sm font-bold text-slate-200"
                   >
                     30ث
                   </button>
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between gap-2 rounded-2xl border border-slate-700/80 bg-slate-900/80 p-4 lg:col-span-4">
+              <div className="flex flex-col justify-between gap-2 rounded-2xl border border-slate-700/80 bg-slate-900/80 p-4 lg:col-span-5">
+                <div
+                  className={`text-sm font-black transition ${
+                    eventSpinning ? 'scale-[1.02] text-yellow-300' : 'text-slate-100'
+                  }`}
+                >
+                  {stageEvent}
+                </div>
+                <button
+                  type="button"
+                  onClick={spinStageEvent}
+                  style={{
+                    background: `linear-gradient(90deg, ${config.goldColor}, ${config.silverColor})`,
+                  }}
+                  className="platinum-shine mt-1 w-fit rounded-xl px-4 py-1.5 text-xs sm:text-sm font-black text-slate-950 hover:opacity-95"
+                >
+                  توليد حدث جولة جديد ✨
+                </button>
+              </div>
+
+              <div className="flex flex-col justify-between gap-2 rounded-2xl border border-slate-700/80 bg-slate-900/80 p-4 lg:col-span-3">
                 <div className="flex items-center justify-between text-xs font-bold text-slate-300">
                   <span>{lastReaction}</span>
-                  <span style={{ color: config.silverColor }}>تفاعل: {hypeCount}</span>
+                  <span style={{ color: config.silverColor }}>{hypeCount}</span>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex gap-2">
                   <button
                     type="button"
-                    onClick={() => triggerReaction('ضحكة ومقلب في البث 😂')}
-                    className="flex-1 rounded-xl border border-yellow-500/40 bg-yellow-500/15 py-2 text-xs sm:text-sm font-black text-yellow-200 hover:bg-yellow-500/25"
+                    onClick={() => triggerReaction('ضحكة ومقلب 😂')}
+                    className="flex-1 rounded-xl border border-yellow-500/40 bg-yellow-500/15 py-2 text-xs font-black text-yellow-200"
                   >
-                    😂 ضحك ومقلب
+                    😂 مقلب
                   </button>
                   <button
                     type="button"
-                    onClick={() => triggerReaction('تصفيق وحماس الجمهور 👏')}
-                    className="flex-1 rounded-xl border border-blue-500/40 bg-blue-500/15 py-2 text-xs sm:text-sm font-black text-sky-200 hover:bg-blue-500/25"
+                    onClick={() => triggerReaction('تصفيق وحماس 👏')}
+                    className="flex-1 rounded-xl border border-blue-500/40 bg-blue-500/15 py-2 text-xs font-black text-sky-200"
                   >
                     👏 حماس
                   </button>
                   <button
                     type="button"
-                    onClick={() => triggerReaction('صدمة الإجابة 🔥')}
-                    className="flex-1 rounded-xl border border-purple-500/40 bg-purple-500/15 py-2 text-xs sm:text-sm font-black text-purple-200 hover:bg-purple-500/25"
+                    onClick={() => triggerReaction('لمعة البث 🔥')}
+                    className="flex-1 rounded-xl border border-purple-500/40 bg-purple-500/15 py-2 text-xs font-black text-purple-200"
                   >
-                    🔥 صدمة
+                    🔥 لمعان
                   </button>
                 </div>
               </div>
-
-              <div className="flex flex-col justify-between gap-2 rounded-2xl border border-slate-700/80 bg-slate-900/80 p-4 lg:col-span-3">
-                <div className="text-xs sm:text-sm font-bold text-slate-200">{activeCardText}</div>
-                <button
-                  type="button"
-                  onClick={drawFunCard}
-                  style={{ backgroundColor: config.silverColor }}
-                  className="rounded-xl px-4 py-2 text-xs sm:text-sm font-black text-slate-950 hover:opacity-95"
-                >
-                  سحب بطاقة تفاعلية 🃏
-                </button>
-              </div>
             </div>
 
-            {/* شريط النقاط والفرق */}
+            {/* شريط الفرق والنقاط */}
             <div
               style={{
                 backgroundColor: config.panelColor,
@@ -1472,7 +1494,7 @@ export default function HomePage() {
             >
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-base font-black text-slate-200">النظام:</span>
+                  <span className="text-base font-black text-slate-200">الفرق:</span>
                   <button
                     type="button"
                     onClick={() => setTeamMode('solo')}
@@ -1598,13 +1620,13 @@ export default function HomePage() {
               )}
             </div>
 
-            {/* بطاقة السؤال الرئيسية كاملة العرض */}
+            {/* بطاقة السؤال والخيارات */}
             <div
               style={{
                 backgroundColor: config.panelColor,
                 borderColor: `${activeGame.accent}aa`,
               }}
-              className="w-full rounded-3xl border-2 p-6 sm:p-8"
+              className="platinum-shine w-full rounded-3xl border-2 p-6 sm:p-8"
             >
               <div className="mb-2 text-xs sm:text-sm font-black text-slate-400">
                 {activeGame.title} • {activeGame.category}
@@ -1739,7 +1761,7 @@ export default function HomePage() {
                     style={{
                       background: `linear-gradient(135deg, ${config.purpleColor}, ${config.blueColor})`,
                     }}
-                    className="rounded-2xl px-6 py-3 text-base font-black text-white hover:opacity-95"
+                    className="platinum-shine rounded-2xl px-6 py-3 text-base font-black text-white hover:opacity-95"
                   >
                     السؤال التالي ←
                   </button>
