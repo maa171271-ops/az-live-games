@@ -8,6 +8,7 @@ type TeamMode = 'solo' | 'two' | 'four';
 type TopicKey = 'cursed' | 'islamic' | 'celebs' | 'riddles' | 'numbers' | 'general';
 
 interface QuestionItem {
+  id: string;
   question: string;
   options: string[];
   answer: string;
@@ -47,7 +48,8 @@ interface BrandConfig {
   canvasColor: string;
 }
 
-const STORAGE_KEY = 'az_gamingz_v15_clean_options_custom_points';
+const STORAGE_KEY = 'az_gamingz_v17_100q_per_game_nodupe';
+const QUESTIONS_PER_GAME = 100;
 const MAX_WHEEL_NAMES = 50;
 
 const COLOR_THEMES: ColorTheme[] = [
@@ -116,7 +118,9 @@ const WHEEL_SLICE_COLORS = [
   '#eab308',
 ];
 
-const CURSED_BOX_QS: QuestionItem[] = [
+type RawQuestion = Omit<QuestionItem, 'id'>;
+
+const CURSED_BOX_QS: RawQuestion[] = [
   {
     question: 'أمامك 3 صناديق: صندوق ذهبي (+150)، صندوق فضي (+100)، وصندوق غامض (خصم -50). أي صندوق تختار في الجولة الأولى؟',
     options: ['الصندوق الذهبي الملكي', 'الصندوق الفضي اللامع', 'الصندوق الغامض', 'أفتح الصندوقين معاً'],
@@ -155,7 +159,7 @@ const CURSED_BOX_QS: QuestionItem[] = [
   },
 ];
 
-const ISLAMIC_BANK: QuestionItem[] = [
+const ISLAMIC_BANK: RawQuestion[] = [
   {
     question: 'ما هي أطول سورة في القرآن الكريم؟',
     options: ['سورة البقرة', 'سورة آل عمران', 'سورة النساء', 'سورة المائدة'],
@@ -194,7 +198,7 @@ const ISLAMIC_BANK: QuestionItem[] = [
   },
 ];
 
-const CELEBS_BANK: QuestionItem[] = [
+const CELEBS_BANK: RawQuestion[] = [
   {
     question: 'ما هو اللقب الفني الشهير للفنان عادل إمام؟',
     options: ['الزعيم', 'الإمبراطور', 'الفتى الأسمر', 'الأستاذ'],
@@ -233,7 +237,7 @@ const CELEBS_BANK: QuestionItem[] = [
   },
 ];
 
-const RIDDLES_BANK: QuestionItem[] = [
+const RIDDLES_BANK: RawQuestion[] = [
   {
     question: 'ما هو الشيء الذي يكتب ولا يقرأ؟',
     options: ['القلم', 'الكتاب', 'الدفتر', 'السبورة'],
@@ -272,7 +276,7 @@ const RIDDLES_BANK: QuestionItem[] = [
   },
 ];
 
-const NUMBERS_BANK: QuestionItem[] = [
+const NUMBERS_BANK: RawQuestion[] = [
   {
     question: 'ما هو ناتج (15 × 4) + 10؟',
     options: ['70', '60', '75', '80'],
@@ -311,7 +315,7 @@ const NUMBERS_BANK: QuestionItem[] = [
   },
 ];
 
-const GENERAL_BANK: QuestionItem[] = [
+const GENERAL_BANK: RawQuestion[] = [
   {
     question: 'ما هي أكبر قارة في العالم من حيث المساحة؟',
     options: ['آسيا', 'إفريقيا', 'أوروبا', 'أمريكا الشمالية'],
@@ -385,7 +389,7 @@ const GAMES: GameItem[] = [
   { id: 'g-32', title: 'ختام التحدي', category: 'حظ وملكية', topic: 'cursed', badge: '32 / 32', reward: '+200 نقطة', description: 'جولة الختام وصناديق الحسم الكبرى.' },
 ];
 
-function getBankForTopic(topic: TopicKey): QuestionItem[] {
+function getBaseBankForTopic(topic: TopicKey): RawQuestion[] {
   switch (topic) {
     case 'cursed':
       return CURSED_BOX_QS;
@@ -403,13 +407,58 @@ function getBankForTopic(topic: TopicKey): QuestionItem[] {
   }
 }
 
-function getShuffledOptions(options: string[], seed: number): string[] {
-  const arr = [...options];
+function build100QuestionsForGame(game: GameItem, gameIdx: number): QuestionItem[] {
+  const base = getBaseBankForTopic(game.topic);
+  const result: QuestionItem[] = [];
+
+  for (let i = 0; i < QUESTIONS_PER_GAME; i++) {
+    const item = base[i % base.length];
+    const roundNum = Math.floor(i / base.length) + 1;
+    const isDirect = roundNum === 1;
+
+    if (game.topic === 'numbers' && !isDirect) {
+      const mult = roundNum + 1;
+      const a = 6 + ((gameIdx + i) % 14);
+      const b = 3 + ((i * 2 + gameIdx) % 9);
+      const bonus = roundNum * 5;
+      const correctNum = a * mult + b + bonus;
+      const wrong1 = correctNum + 10;
+      const wrong2 = Math.max(1, correctNum - 8);
+      const wrong3 = correctNum + 15;
+      const ansStr = `${correctNum}`;
+      result.push({
+        id: `${game.id}-q-${i + 1}`,
+        question: `جولة ${roundNum} — ما ناتج (${a} × ${mult}) + ${b} + ${bonus}؟`,
+        options: [ansStr, `${wrong1}`, `${wrong2}`, `${wrong3}`],
+        answer: ansStr,
+        hint: `ابدأ بالضرب (${a} × ${mult}) ثم أضف ${b + bonus}`,
+      });
+      continue;
+    }
+
+    const questionText = isDirect
+      ? item.question
+      : `[جولة ${roundNum} • ${game.title}] ${item.question}`;
+
+    result.push({
+      id: `${game.id}-q-${i + 1}`,
+      question: questionText,
+      options: [...item.options],
+      answer: item.answer,
+      hint: item.hint,
+    });
+  }
+
+  return result;
+}
+
+function shuffleArray<T>(items: T[]): T[] {
+  const arr = [...items];
   for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.abs(seed * 7 + i * 13 + 3) % (i + 1);
-    const temp = arr[i];
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i];
     arr[i] = arr[j];
-    arr[j] = temp;
+    arr[j] = tmp;
   }
   return arr;
 }
@@ -461,8 +510,11 @@ export default function HomePage() {
   const [customDeltaInput, setCustomDeltaInput] = useState<string[]>(['100', '100', '100', '100']);
   const [soloScore, setSoloScore] = useState<number>(0);
 
+  // سجل الأسئلة التي تم لعبها مسبقاً لكل لعبة لتجنب التكرار عند العودة للموقع
+  const [seenQuestionIdsByGame, setSeenQuestionIdsByGame] = useState<Record<string, string[]>>({});
+  const [shuffledDeck, setShuffledDeck] = useState<QuestionItem[]>([]);
   const [qIndex, setQIndex] = useState<number>(0);
-  const [shuffleSalt, setShuffleSalt] = useState<number>(0);
+  const [optionSeed, setOptionSeed] = useState<number>(() => Math.floor(Math.random() * 10000));
   const [pickedOption, setPickedOption] = useState<string | null>(null);
   const [showAnswer, setShowAnswer] = useState<boolean>(false);
   const [showHint, setShowHint] = useState<boolean>(false);
@@ -502,6 +554,9 @@ export default function HomePage() {
         if (Array.isArray(parsed.wheelNames) && parsed.wheelNames.length > 0) {
           setWheelNames(parsed.wheelNames.slice(0, MAX_WHEEL_NAMES));
         }
+        if (parsed.seenQuestionIdsByGame && typeof parsed.seenQuestionIdsByGame === 'object') {
+          setSeenQuestionIdsByGame(parsed.seenQuestionIdsByGame);
+        }
       }
     } catch {
       // تجاهل أخطاء التخزين
@@ -512,12 +567,20 @@ export default function HomePage() {
     try {
       window.localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ config, teamNames, teamColors, scores, soloScore, wheelNames })
+        JSON.stringify({
+          config,
+          teamNames,
+          teamColors,
+          scores,
+          soloScore,
+          wheelNames,
+          seenQuestionIdsByGame,
+        })
       );
     } catch {
       // تجاهل أخطاء التخزين
     }
-  }, [config, teamNames, teamColors, scores, soloScore, wheelNames]);
+  }, [config, teamNames, teamColors, scores, soloScore, wheelNames, seenQuestionIdsByGame]);
 
   useEffect(() => {
     if (!timerRunning) return;
@@ -556,17 +619,107 @@ export default function HomePage() {
     return idx >= 0 ? idx + 1 : 1;
   }, [activeGame.id]);
 
-  const questionsList = useMemo(() => {
-    const base = getBankForTopic(activeGame.topic);
-    return [...base, ...(addedQs[activeGame.id] || [])];
-  }, [activeGame, addedQs]);
+  const fullGameQuestions = useMemo(() => {
+    const generated100 = build100QuestionsForGame(activeGame, gameNumber);
+    return [...generated100, ...(addedQs[activeGame.id] || [])];
+  }, [activeGame, gameNumber, addedQs]);
 
+  const buildFreshShuffledDeck = (
+    gameId: string,
+    pool: QuestionItem[],
+    seenMap: Record<string, string[]>
+  ): { deck: QuestionItem[]; nextSeen: Record<string, string[]> } => {
+    const seenSet = new Set(seenMap[gameId] || []);
+    let unseen = pool.filter((q) => !seenSet.has(q.id));
+    let updatedSeenIds = seenMap[gameId] || [];
+
+    // إذا تم إنهاء جميع الأسئلة في اللعبة، نبدأ دورة جديدة مخلوطة بالكامل
+    if (unseen.length === 0) {
+      unseen = [...pool];
+      updatedSeenIds = [];
+    }
+
+    const shuffled = shuffleArray(unseen);
+    const firstId = shuffled[0]?.id;
+    const mergedSeen = firstId
+      ? Array.from(new Set([...updatedSeenIds, firstId]))
+      : updatedSeenIds;
+
+    return {
+      deck: shuffled,
+      nextSeen: {
+        ...seenMap,
+        [gameId]: mergedSeen,
+      },
+    };
+  };
+
+  useEffect(() => {
+    const { deck, nextSeen } = buildFreshShuffledDeck(
+      activeGame.id,
+      fullGameQuestions,
+      seenQuestionIdsByGame
+    );
+    setShuffledDeck(deck);
+    setSeenQuestionIdsByGame(nextSeen);
+    setQIndex(0);
+    setOptionSeed(Math.floor(Math.random() * 100000));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeGame.id]);
+
+  const questionsList = shuffledDeck.length > 0 ? shuffledDeck : fullGameQuestions;
   const currentQ = questionsList[qIndex % questionsList.length] || questionsList[0];
 
+  const markQuestionSeen = (gameId: string, qId: string) => {
+    setSeenQuestionIdsByGame((prev) => {
+      const existing = prev[gameId] || [];
+      if (existing.includes(qId)) return prev;
+      return {
+        ...prev,
+        [gameId]: [...existing, qId],
+      };
+    });
+  };
+
+  const reshuffleGameQuestions = () => {
+    const fresh = shuffleArray(fullGameQuestions);
+    setShuffledDeck(fresh);
+    setQIndex(0);
+    setOptionSeed(Math.floor(Math.random() * 100000));
+    setPickedOption(null);
+    setShowAnswer(false);
+    setShowHint(false);
+    if (fresh[0]) {
+      markQuestionSeen(activeGame.id, fresh[0].id);
+    }
+    setStatusNote('تمت إعادة خلط الأسئلة');
+  };
+
+  const resetSeenAndReshuffle = () => {
+    const fresh = shuffleArray(fullGameQuestions);
+    setSeenQuestionIdsByGame((prev) => ({
+      ...prev,
+      [activeGame.id]: fresh[0] ? [fresh[0].id] : [],
+    }));
+    setShuffledDeck(fresh);
+    setQIndex(0);
+    setOptionSeed(Math.floor(Math.random() * 100000));
+    setPickedOption(null);
+    setShowAnswer(false);
+    setShowHint(false);
+    setStatusNote('تمت إعادة ضبط السجل وخلط 100 سؤال');
+  };
+
   const displayedOptions = useMemo(() => {
-    const seed = gameNumber * 19 + qIndex * 11 + shuffleSalt * 5;
-    return getShuffledOptions(currentQ.options, seed);
-  }, [currentQ.options, gameNumber, qIndex, shuffleSalt]);
+    const arr = [...currentQ.options];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.abs(optionSeed * 7 + i * 13 + qIndex * 3) % (i + 1);
+      const temp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = temp;
+    }
+    return arr;
+  }, [currentQ.options, optionSeed, qIndex]);
 
   const isPickedCorrect = pickedOption !== null && pickedOption === currentQ.answer;
 
@@ -595,9 +748,24 @@ export default function HomePage() {
   };
 
   const enterGame = (id: string) => {
-    setSelectedGameId(id);
+    const targetGame = GAMES.find((g) => g.id === id) || GAMES[0];
+    const targetIdx = GAMES.findIndex((g) => g.id === targetGame.id);
+    const pool = [
+      ...build100QuestionsForGame(targetGame, targetIdx >= 0 ? targetIdx + 1 : 1),
+      ...(addedQs[targetGame.id] || []),
+    ];
+
+    const { deck, nextSeen } = buildFreshShuffledDeck(
+      targetGame.id,
+      pool,
+      seenQuestionIdsByGame
+    );
+
+    setSelectedGameId(targetGame.id);
+    setShuffledDeck(deck);
+    setSeenQuestionIdsByGame(nextSeen);
     setQIndex(0);
-    setShuffleSalt((s) => s + 1);
+    setOptionSeed(Math.floor(Math.random() * 100000));
     setPickedOption(null);
     setShowAnswer(false);
     setShowHint(false);
@@ -605,8 +773,30 @@ export default function HomePage() {
     setTimerRunning(false);
     setWheelWinner(null);
     setWheelResult('أضف الأسماء ثم اضغط «لف العجلة»');
-    setStatusNote('جاهز للجولة');
+    setStatusNote('جاهز للجولة • أسئلة مخلوطة');
     setStage('play');
+  };
+
+  const goToNextQuestion = () => {
+    const nextIdx = (qIndex + 1) % questionsList.length;
+    setQIndex(nextIdx);
+    setOptionSeed(Math.floor(Math.random() * 100000));
+    setPickedOption(null);
+    setShowAnswer(false);
+    setShowHint(false);
+    const nextQ = questionsList[nextIdx];
+    if (nextQ) {
+      markQuestionSeen(activeGame.id, nextQ.id);
+    }
+  };
+
+  const goToPrevQuestion = () => {
+    const prevIdx = (qIndex - 1 + questionsList.length) % questionsList.length;
+    setQIndex(prevIdx);
+    setOptionSeed(Math.floor(Math.random() * 100000));
+    setPickedOption(null);
+    setShowAnswer(false);
+    setShowHint(false);
   };
 
   const addScore = (index: number, delta: number) => {
@@ -713,6 +903,7 @@ export default function HomePage() {
       .filter(Boolean);
     const validOpts = opts.length >= 2 ? opts : ['نعم', 'لا', 'خيار 3', 'خيار 4'];
     const created: QuestionItem = {
+      id: `${activeGame.id}-custom-${Date.now()}`,
       question: customQ.trim(),
       options: validOpts,
       answer: customAns.trim() || validOpts[0],
@@ -722,8 +913,9 @@ export default function HomePage() {
       ...prev,
       [activeGame.id]: [...(prev[activeGame.id] || []), created],
     }));
-    setQIndex(questionsList.length);
-    setShuffleSalt((s) => s + 1);
+    setShuffledDeck((prev) => [created, ...prev]);
+    setQIndex(0);
+    setOptionSeed(Math.floor(Math.random() * 100000));
     setPickedOption(null);
     setShowAnswer(false);
     setShowHint(false);
@@ -733,6 +925,7 @@ export default function HomePage() {
   const currentTeamLabel =
     teamMode === 'solo' ? 'فردي' : teamNames[activeTeamIdx] || `فريق ${activeTeamIdx + 1}`;
   const singleGameTone = config.primaryColor;
+  const seenCountForActiveGame = (seenQuestionIdsByGame[activeGame.id] || []).length;
 
   return (
     <div
@@ -879,7 +1072,7 @@ export default function HomePage() {
                   }}
                   className="mb-6 rounded-full border px-5 py-1.5 text-xs sm:text-sm font-black tracking-wider text-slate-200"
                 >
-                  LIVE ARENA • 32 GAMES EDITION
+                  LIVE ARENA • 32 GAMES • 100 QUESTIONS EACH
                 </div>
 
                 <div className="mb-12 text-5xl sm:text-7xl font-black tracking-wider">
@@ -986,7 +1179,9 @@ export default function HomePage() {
                 <h1 className="mt-2 text-2xl sm:text-3xl font-black text-white">
                   قاعة الألعاب
                 </h1>
-                <p className="mt-1 text-sm font-bold text-slate-300">32 لعبة جاهزة للبث</p>
+                <p className="mt-1 text-sm font-bold text-slate-300">
+                  32 لعبة • 100 سؤال لكل لعبة
+                </p>
               </div>
 
               <div className="flex w-full flex-wrap justify-center gap-2 lg:flex-col">
@@ -1065,7 +1260,7 @@ export default function HomePage() {
                       style={{ color: config.primaryColor }}
                       className="mt-1.5 text-base font-black"
                     >
-                      {game.reward}
+                      {game.reward} • 100 سؤال
                     </div>
                     <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
                       {game.description}
@@ -1107,9 +1302,14 @@ export default function HomePage() {
                 </span>
                 <h1 className="text-xl sm:text-3xl font-black text-white">{activeGame.title}</h1>
                 {!activeGame.isWheel && (
-                  <span className="rounded-xl bg-white/[0.06] px-3.5 py-1 text-xs sm:text-sm font-bold text-slate-200">
-                    سؤال {(qIndex % questionsList.length) + 1} / {questionsList.length}
-                  </span>
+                  <>
+                    <span className="rounded-xl bg-white/[0.06] px-3.5 py-1 text-xs sm:text-sm font-bold text-slate-200">
+                      سؤال {(qIndex % questionsList.length) + 1} / {questionsList.length}
+                    </span>
+                    <span className="rounded-xl bg-emerald-500/15 px-3 py-1 text-xs font-black text-emerald-300">
+                      ظهرت سابقاً: {seenCountForActiveGame} / {fullGameQuestions.length}
+                    </span>
+                  </>
                 )}
               </div>
 
@@ -1147,7 +1347,6 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* شريط الفرق العلوي: فريق يمين وفريق يسار مع عداد زيادة مخصص */}
             {teamMode !== 'solo' && (
               <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2">
                 {[0, 1].map((idx) => {
@@ -1236,10 +1435,10 @@ export default function HomePage() {
                   backgroundColor: `${config.surfaceColor}f5`,
                   borderColor: `${singleGameTone}34`,
                 }}
-                className="soft-sheen-layer flex flex-col items-center justify-between rounded-[2.2rem] border px-5 py-8 sm:px-10 sm:py-10 shadow-2xl xl:col-span-8"
+                className="soft-sheen-layer flex flex-col items-center justify-center rounded-[2.2rem] border px-5 py-8 sm:px-10 sm:py-10 shadow-2xl xl:col-span-8"
               >
                 {activeGame.isWheel ? (
-                  <div className="flex w-full max-w-4xl flex-col items-center justify-center">
+                  <div className="mx-auto flex w-full max-w-5xl flex-col items-center justify-center">
                     <div className="mb-6 w-full max-w-2xl rounded-3xl border border-white/15 bg-black/30 p-4 sm:p-5">
                       <div className="mb-2 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-300">
                         <span>أضف اسم واضغط Enter ليدخل على العجلة</span>
@@ -1268,7 +1467,7 @@ export default function HomePage() {
                       </div>
 
                       {wheelNames.length > 0 && (
-                        <div className="mt-3 flex max-h-28 flex-wrap justify-center gap-2 overflow-y-auto">
+                        <div className="mt-3 flex max-h-24 flex-wrap justify-center gap-2 overflow-y-auto">
                           {wheelNames.map((nm, idx) => (
                             <span
                               key={`${nm}-${idx}`}
@@ -1297,10 +1496,15 @@ export default function HomePage() {
                       )}
                     </div>
 
-                    <div className="relative my-2 flex h-80 w-80 sm:h-96 sm:w-96 items-center justify-center">
+                    <div
+                      style={{
+                        background: `radial-gradient(circle, ${singleGameTone}24 0%, transparent 72%)`,
+                      }}
+                      className="relative my-2 flex h-96 w-96 sm:h-[28rem] sm:w-[28rem] items-center justify-center rounded-full p-2"
+                    >
                       <div
                         style={{ borderTopColor: '#ffffff' }}
-                        className="absolute -top-3 z-20 h-0 w-0 border-x-[16px] border-t-[28px] border-x-transparent drop-shadow-lg"
+                        className="absolute -top-4 z-20 h-0 w-0 border-x-[18px] border-t-[32px] border-x-transparent drop-shadow-xl"
                       />
 
                       <div
@@ -1413,7 +1617,6 @@ export default function HomePage() {
                       </p>
                     )}
 
-                    {/* إجابات صافية فقط بدون أرقام أو أسماء فرق */}
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                       {displayedOptions.map((opt, idx) => {
                         const chosen = pickedOption === opt;
@@ -1477,18 +1680,21 @@ export default function HomePage() {
                         الإجابة الصحيحة: {currentQ.answer}
                       </div>
                     )}
-                  </div>
-                )}
 
-                <div className="mt-9 flex w-full max-w-5xl flex-wrap items-center justify-center gap-3 pt-4">
-                  {!activeGame.isWheel && (
-                    <>
+                    <div className="mt-9 flex w-full flex-wrap items-center justify-center gap-3 pt-4">
                       <button
                         type="button"
-                        onClick={() => setShuffleSalt((s) => s + 1)}
+                        onClick={reshuffleGameQuestions}
                         className="rounded-2xl bg-white/[0.08] px-5 py-3.5 text-lg font-black text-white hover:bg-white/[0.14]"
                       >
-                        🔀 خربط الخيارات
+                        🔀 خربط الأسئلة
+                      </button>
+                      <button
+                        type="button"
+                        onClick={resetSeenAndReshuffle}
+                        className="rounded-2xl bg-white/[0.06] px-4 py-3.5 text-sm font-black text-slate-200 hover:bg-white/[0.12]"
+                      >
+                        ↻ إعادة دورة 100 سؤال
                       </button>
                       <button
                         type="button"
@@ -1507,32 +1713,22 @@ export default function HomePage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          setQIndex((p) => (p - 1 + questionsList.length) % questionsList.length);
-                          setPickedOption(null);
-                          setShowAnswer(false);
-                          setShowHint(false);
-                        }}
+                        onClick={goToPrevQuestion}
                         className="rounded-2xl bg-white/[0.07] px-6 py-3.5 text-lg font-black text-white hover:bg-white/[0.12]"
                       >
                         السابق
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          setQIndex((p) => (p + 1) % questionsList.length);
-                          setPickedOption(null);
-                          setShowAnswer(false);
-                          setShowHint(false);
-                        }}
+                        onClick={goToNextQuestion}
                         style={{ backgroundColor: singleGameTone }}
                         className="rounded-2xl px-9 py-4 text-xl sm:text-2xl font-black text-slate-950 hover:opacity-95"
                       >
                         التالي ←
                       </button>
-                    </>
-                  )}
-                </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <aside
