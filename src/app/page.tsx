@@ -46,26 +46,26 @@ interface BrandConfig {
   canvasColor: string;
 }
 
-const STORAGE_KEY = 'az_live_games_v7_state';
+const STORAGE_KEY = 'az_live_games_v8_square_state';
 
 const COLOR_THEMES: ColorTheme[] = [
   {
     id: 'royal-gold',
     name: 'ذهبي وياقوتي',
-    primary: '#d4af37',
+    primary: '#eab308',
     secondary: '#7c3aed',
     highlight: '#38bdf8',
-    surface: '#111629',
-    canvas: '#060812',
+    surface: '#111524',
+    canvas: '#070911',
   },
   {
     id: 'aurora-blue',
     name: 'أزرق سماوي وبنفسجي',
     primary: '#3b82f6',
     secondary: '#a855f7',
-    highlight: '#fbbf24',
-    surface: '#0f172a',
-    canvas: '#050811',
+    highlight: '#facc15',
+    surface: '#0e1628',
+    canvas: '#060913',
   },
   {
     id: 'crimson-amber',
@@ -73,24 +73,24 @@ const COLOR_THEMES: ColorTheme[] = [
     primary: '#f43f5e',
     secondary: '#f59e0b',
     highlight: '#c084fc',
-    surface: '#1a1018',
-    canvas: '#0c060b',
+    surface: '#1a0f16',
+    canvas: '#0c060a',
   },
   {
     id: 'emerald-platinum',
     name: 'زمردي وبلاتيني',
     primary: '#10b981',
     secondary: '#06b6d4',
-    highlight: '#e2e8f0',
-    surface: '#0d1b1e',
-    canvas: '#050c0e',
+    highlight: '#f1f5f9',
+    surface: '#0c1a1d',
+    canvas: '#050b0d',
   },
 ];
 
 const DEFAULT_CONFIG: BrandConfig = {
   welcomeTitle: 'مرحباً بكم في منصة AZ للألعاب',
   welcomeBody: 'أهلاً بالجميع في سهرتنا وتحدياتنا المباشرة — اختر لعبتك، شارك فريقك، واستمتع بأجمل اللحظات.',
-  welcomeButton: 'ابدأ اللعب الآن ←',
+  welcomeButton: 'دخول المنصة ←',
   mergedTitle: 'AZ GAMING • LIVE STAGE',
   themeId: COLOR_THEMES[0].id,
   primaryColor: COLOR_THEMES[0].primary,
@@ -197,132 +197,6 @@ const COMEDY_BANK: QuestionItem[] = [
     answer: 'اللي يكتب «وش اللعبة؟» وهي مكتوبة',
     hint: 'موقف مألوف لكل صاحب بث',
   },
-  {
-    question: 'لو صرت حكم مباراة كوميدية، وش أول قرار تسويه؟',
-    options: ['بطاقة صفراء للي يجاوب ببطء', 'ركلة جزاء ضاحكة', 'إعادة اللقطة بالحركة البطيئة', 'نقاط إضافية لأفضل نكتة'],
-    answer: 'بطاقة صفراء للي يجاوب ببطء',
-    hint: 'القانون كوميدي والضحك مضمون',
-  },
-  {
-    question: 'وش تسوي لو طاح منك الجوال على وجهك وأنت مستلقي؟',
-    options: ['أقول الحمد لله خفيف', 'أتأكد إن الشاشة سليمة أولاً', 'أقوم أجلس فوراً', 'أعتبره تنبيه أصحى'],
-    answer: 'أتأكد إن الشاشة سليمة أولاً',
-    hint: 'سلامة الشاشة أولوية قصوى',
-  },
-  {
-    question: 'لو قال لك صاحبك «عندي لك سر بس لا تقول لأحد»، وش تتوقع؟',
-    options: ['شيء الكل يعرفه قبلي', 'معلومة خفيفة جداً', 'مقلب بسيط', 'قصة طويلة بلا نهاية'],
-    answer: 'شيء الكل يعرفه قبلي',
-    hint: 'الأسرار أحياناً تكون مكشوفة',
-  },
-  {
-    question: 'وش أحسن وصف للي يجاوب بسرعة ويطلع غلط؟',
-    options: ['صاروخ بدون رادار', 'أسرع خطأ في التاريخ', 'حماس سابق للواقع', 'محاولة شجاعة جداً'],
-    answer: 'صاروخ بدون رادار',
-    hint: 'السرعة حلوة بس الدقة أحلى',
-  },
-  {
-    question: 'إذا طلبت قهوة وقلت «بدون سكر» وطلعت حالية، وش تقول؟',
-    options: ['هذي قهوة متفائلة', 'الباريستا كريم زيادة', 'أشربها وأعديها', 'مفاجأة حلوة غير متوقعة'],
-    answer: 'هذي قهوة متفائلة',
-    hint: 'خليها تعدي بابتسامة',
-  },
-  {
-    question: 'وش أكثر كلمة تطلع منك إذا نسيت كلمة السر؟',
-    options: ['أكيد هذي هي... لا مو هي', 'طيب وش حطيت المرة اللي فاتت؟', 'خلني أجرب رقم قديم', 'أخيراً ضبطت!'],
-    answer: 'أكيد هذي هي... لا مو هي',
-    hint: 'رحلة البحث عن كلمة السر',
-  },
-  {
-    question: 'لو شاركت في سباق الجري، وش مركزك المثالي؟',
-    options: ['الأول من الأخير بابتسامة', 'المركز الأول أكيد', 'المهم أوصل للنهاية', 'اللي يوقف يرتاح'],
-    answer: 'المهم أوصل للنهاية',
-    hint: 'الوصول بروح حلوة هو المكسب',
-  },
-  {
-    question: 'وش تسوي إذا قال لك المذيع «باقي 3 ثواني» وأنت لسه تفكر؟',
-    options: ['أختار أسرع خيار وأضحك', 'أرفع صوتي بالحماس', 'أقول اخترت خلاص', 'أضغط بثقة مطلقة'],
-    answer: 'أختار أسرع خيار وأضحك',
-    hint: 'الثواني الأخيرة دايم ممتعة',
-  },
-  {
-    question: 'ليش الكيس اللي جوا الكيس نحتفظ فيه «للاحتياط»؟',
-    options: ['عشان يصير عندنا أكياس أكثر', 'ثقافة الاحتياط العالمية', 'ممكن نحتاجه بعد عشر سنين', 'عشان نحطه جوا كيس ثالث'],
-    answer: 'عشان نحطه جوا كيس ثالث',
-    hint: 'الأكياس تتكاثر في الدرج',
-  },
-  {
-    question: 'لو جاك مقلب كوميدي في الجولة، وش أفضل رد فعل؟',
-    options: ['أضحك وأكمل اللعب', 'أردها بمقلب أذكى', 'أحسبها نقطة ضحك', 'أرفع راية الاستسلام الكوميدي'],
-    answer: 'أضحك وأكمل اللعب',
-    hint: 'الضحك يكسب الجولة',
-  },
-  {
-    question: 'وش أكثر شيء يبين إنك مستعد للنوم فعلاً؟',
-    options: ['الجوال يطيح من يدك', 'تقرأ السطر ثلاث مرات', 'ترد بكلمة واحدة بس', 'كل ما سبق'],
-    answer: 'كل ما سبق',
-    hint: 'علامات النوم الواضحة',
-  },
-  {
-    question: 'لو اخترت إجابة خطأ في «مقلب الكوميديا»، وش الجائزة المعنوية؟',
-    options: ['صفقة تحفيز وضحكة جماعية', 'لقب مستكشف الأخطاء', 'نقاط خبرة في المقالب', 'فرصة ثانية للتعويض'],
-    answer: 'صفقة تحفيز وضحكة جماعية',
-    hint: 'حتى الغلط هنا له طعم ثاني',
-  },
-  {
-    question: 'وش تقول لو سألوك «ليش تأخرت؟» وأنت جاهز من بدري؟',
-    options: ['كنت أضبط الهيبة', 'أراجع الخطة الأخيرة', 'أستنى اللحظة المناسبة', 'جيت بالوقت المثالي'],
-    answer: 'أستنى اللحظة المناسبة',
-    hint: 'التوقيت الدرامي مطلوب',
-  },
-  {
-    question: 'إذا شفت سؤال طويل جداً في لعبة كوميدية، وش تتوقع؟',
-    options: ['الجواب أبسط مما أتخيل', 'مقلب مخفي بين السطور', 'خيار يضحك أكثر من الباقي', 'كل الاحتمالات واردة'],
-    answer: 'خيار يضحك أكثر من الباقي',
-    hint: 'دقق في الخيارات بابتسامة',
-  },
-  {
-    question: 'وش أكثر حركة تسويها وقت التفكير العميق؟',
-    options: ['أطالع فوق كأن الجواب مكتوب', 'أحرك القلم أو إصبعي', 'أعيد قراءة السؤال بصوت عالٍ', 'أبتسم وأختار'],
-    answer: 'أطالع فوق كأن الجواب مكتوب',
-    hint: 'النظرة العلوية الشهيرة',
-  },
-  {
-    question: 'لو فريقك جمع نقاط كثيرة، وش يقول الخصم عادةً؟',
-    options: ['الحظ وقف معكم اليوم', 'الجولة الجاية لنا', 'تستاهلون بس انتظروا', 'المنافسة لسه مشتعلة'],
-    answer: 'الجولة الجاية لنا',
-    hint: 'التحدي مستمر بين الفرق',
-  },
-  {
-    question: 'وش أطرف سبب يخليك تغير اختيارك في آخر ثانية؟',
-    options: ['إحساس مفاجئ بدون سبب', 'سمعت صوت أو تعليق', 'قلت أجرب الثاني أحسن', 'لأن الرقم عجبني'],
-    answer: 'إحساس مفاجئ بدون سبب',
-    hint: 'تغيير الرأي في آخر لحظة',
-  },
-  {
-    question: 'لو صرت ضيف شرف في برنامج كوميدي، وش أول كلمة تقولها؟',
-    options: ['أهلاً بالضحك والوناسة', 'جهزوا نفسكم للمقالب', 'اليوم ما فيه إجابات مملة', 'بسم الله ونبدأ اللعب'],
-    answer: 'اليوم ما فيه إجابات مملة',
-    hint: 'عنوان الحلقة الكوميدية',
-  },
-  {
-    question: 'ليش لعبة «مقلب الكوميديا» رقم 33 مميزة في القائمة؟',
-    options: ['تجمع الضحك والسرعة والوناسة', 'تخلي الغلط يضحك بدل ما يزعل', 'تحرك جو البث فوراً', 'كل الأسباب صحيحة'],
-    answer: 'كل الأسباب صحيحة',
-    hint: 'ختام مسك بثلاثة وثلاثين لعبة',
-  },
-  {
-    question: 'إذا قال لك أحد «بس سؤال واحد سريع» ودخلتوا في قصة نص ساعة، وش تسميه؟',
-    options: ['السؤال التراكمي الشهير', 'مقدمة بدون خاتمة', 'فخ البدايات البريئة', 'ترقية مجانية للحديث'],
-    answer: 'السؤال التراكمي الشهير',
-    hint: 'ما فيه شيء اسمه سؤال واحد سريع',
-  },
-  {
-    question: 'لو طلبت من الذكاء الاصطناعي نكتة وقال لك «جاري التفكير» ثلاث ثواني، وش تتوقع؟',
-    options: ['يجهز ضحكة محسوبة بالمللي', 'يراجع أرشيف الطرائف', 'يستشير قسم الكوميديا', 'يضبط التوقيت الدرامي'],
-    answer: 'يجهز ضحكة محسوبة بالمللي',
-    hint: 'حتى الخوارزميات تحب التوقيت',
-  },
 ];
 
 const CURSED_BOX_QS: QuestionItem[] = [
@@ -373,30 +247,6 @@ const CURSED_BOX_QS: QuestionItem[] = [
     options: ['عندما تكون في المركز الأخير وتبدّل مع الأول', 'عندما تكون في المركز الأول بفارق كبير', 'في بداية الجولة قبل جمع النقاط', 'عندما تكون نقاط الجميع صفراً'],
     answer: 'عندما تكون في المركز الأخير وتبدّل مع الأول',
     hint: 'استغل التبديل لصالحك عندما تكون متأخراً',
-  },
-  {
-    question: 'ما هو الشرط الأساسي لفتح «الصندوق الماسي الأزرق» في الجولة النهائية؟',
-    options: ['الإجابة الصحيحة أولاً', 'الانسحاب من الجولة', 'اختيار أضعف خيار', 'عدم استخدام التلميح أبداً'],
-    answer: 'الإجابة الصحيحة أولاً',
-    hint: 'الدقة والسرعة تفتح الصندوق الأزرق',
-  },
-  {
-    question: 'إذا وضعت 50 نقطة رهاناً على الصندوق الملعون وربحت ضعف الرهان، كم يصبح ربحك الصافي؟',
-    options: ['100 نقطة', '50 نقطة', '150 نقطة', '75 نقطة'],
-    answer: '100 نقطة',
-    hint: 'ضعف 50 هو 100',
-  },
-  {
-    question: 'ظهرت لك 4 صناديق مرقمة من 1 إلى 4 والرقم الفردي الأكبر يحمل «بطاقة الأمان». أي صندوق تختار؟',
-    options: ['الصندوق رقم 3', 'الصندوق رقم 4', 'الصندوق رقم 2', 'الصندوق رقم 1'],
-    answer: 'الصندوق رقم 3',
-    hint: 'الأرقام الفردية هنا هي 1 و3 والأكبر هو 3',
-  },
-  {
-    question: 'في جولة «الصندوق المزدوج»: إذا فتحت صندوقاً يمنح +75 وصندوقاً يمنح +75، كم المجموع؟',
-    options: ['150 نقطة', '125 نقطة', '175 نقطة', '200 نقطة'],
-    answer: '150 نقطة',
-    hint: '75 + 75 = 150',
   },
 ];
 
@@ -449,42 +299,6 @@ const ISLAMIC_BANK: QuestionItem[] = [
     answer: '5 صلوات',
     hint: 'الفجر والظهر والعصر والمغرب والعشاء',
   },
-  {
-    question: 'ما اسم الغار الذي كان يتحنث فيه النبي محمد ﷺ قبل البعثة؟',
-    options: ['غار حراء', 'غار ثور', 'غار أحد', 'غار الصفاء'],
-    answer: 'غار حراء',
-    hint: 'يقع في جبل النور بمكة المكرمة',
-  },
-  {
-    question: 'ما هي السورة التي لا تبدأ بالبسملة؟',
-    options: ['سورة التوبة', 'سورة النمل', 'سورة الفاتحة', 'سورة الحشر'],
-    answer: 'سورة التوبة',
-    hint: 'تقع في الجزء الحادي عشر من القرآن الكريم',
-  },
-  {
-    question: 'من هو النبي الذي ابتلاه الله في جسده ثم صبر فكشف الله ضره؟',
-    options: ['أيوب عليه السلام', 'يوسف عليه السلام', 'موسى عليه السلام', 'إبراهيم عليه السلام'],
-    answer: 'أيوب عليه السلام',
-    hint: 'يُضرب به المثل في الصبر',
-  },
-  {
-    question: 'ما هو أول مسجد بُني في الإسلام؟',
-    options: ['مسجد قباء', 'المسجد النبوي', 'مسجد القبلتين', 'مسجد الجمعة'],
-    answer: 'مسجد قباء',
-    hint: 'بناه النبي ﷺ في المدينة المنورة عند وصوله مهاجراً',
-  },
-  {
-    question: 'ما هي السورة التي تضمنت قصة أصحاب الكهف؟',
-    options: ['سورة الكهف', 'سورة مريم', 'سورة طه', 'سورة الأنبياء'],
-    answer: 'سورة الكهف',
-    hint: 'يُستحب قراءتها يوم الجمعة',
-  },
-  {
-    question: 'من هو الصحابي الذي أشار بحفر الخندق في غزوة الخندق؟',
-    options: ['سلمان الفارسي', 'بلال بن رباح', 'أبو عبيدة عامر بن الجراح', 'عمار بن ياسر'],
-    answer: 'سلمان الفارسي',
-    hint: 'صحابي جليل عُرف برأيه السديد في غزوة الأحزاب',
-  },
 ];
 
 const CELEBS_BANK: QuestionItem[] = [
@@ -535,36 +349,6 @@ const CELEBS_BANK: QuestionItem[] = [
     options: ['محمد عبده', 'كاظم الساهر', 'صابر الرباعي', 'ماجد المهندس'],
     answer: 'محمد عبده',
     hint: 'من أعلام الأغنية الخليجية والعربية',
-  },
-  {
-    question: 'من هو المخرج العالمي صاحب فيلم «تايتانيك» و«أفاتار»؟',
-    options: ['جيمس كاميرون', 'كريستوفر نولان', 'ستيفن سبيلبرغ', 'ريدلي سكوت'],
-    answer: 'جيمس كاميرون',
-    hint: 'مخرج كندي اشتهر بأفلام المغامرات والخيال العلمي',
-  },
-  {
-    question: 'ما هو اللقب الذي أُطلق على أسطورة كرة القدم البرازيلية بيليه؟',
-    options: ['الجوهرة السوداء', 'العنكبوت', 'الثعلب', 'السلطان'],
-    answer: 'الجوهرة السوداء',
-    hint: 'تُوّج بكأس العالم ثلاث مرات مع البرازيل',
-  },
-  {
-    question: 'من هو الفنان الكوميدي الذي اشتهر بمسرحية «مدرسة المشاغبين» بدور بهجت الأباصيري؟',
-    options: ['عادل إمام', 'سعيد صالح', 'يونس شلبي', 'أحمد زكي'],
-    answer: 'عادل إمام',
-    hint: 'بطل المسرحية الأشهر في الكوميديا العربية',
-  },
-  {
-    question: 'من هو اللاعب المغربي الذي تألق كظهير أيمن مع باريس سان جيرمان ومنتخب المغرب؟',
-    options: ['أشرف حكيمي', 'حكيم زياش', 'ياسين بونو', 'سفيان أمرابط'],
-    answer: 'أشرف حكيمي',
-    hint: 'كان من أبرز نجوم المغرب في مونديال 2022',
-  },
-  {
-    question: 'من هو الفنان العراقي المعروف بلقب «قيصر الغناء العربي»؟',
-    options: ['كاظم الساهر', 'إلهام المدفعي', 'حسين الجسمي', 'راشد الماجد'],
-    answer: 'كاظم الساهر',
-    hint: 'اشتهر بأعماله الشعرية واللحنية المميزة',
   },
 ];
 
@@ -617,36 +401,6 @@ const RIDDLES_BANK: QuestionItem[] = [
     answer: 'الجوع',
     hint: 'نشعر به عندما يحين وقت الطعام',
   },
-  {
-    question: 'شيء كلما أخذت منه كبر، فما هو؟',
-    options: ['الحفرة', 'الدين', 'النار', 'الجبل'],
-    answer: 'الحفرة',
-    hint: 'كلما حفرت أكثر زاد حجمها',
-  },
-  {
-    question: 'ما هو الشهر الميلادي الذي إذا حذفت أول حرف منه أصبح فاكهة؟',
-    options: ['تموز', 'مارس', 'أبريل', 'يونيو'],
-    answer: 'تموز',
-    hint: 'احذف حرف التاء من «تموز» يصبح «موز»',
-  },
-  {
-    question: 'ما هو الشيء الذي يرافقك في كل مكان ولا يمكنك لمسه؟',
-    options: ['ظلك', 'اسمك', 'صوتك', 'نفسك'],
-    answer: 'ظلك',
-    hint: 'يظهر مع وجود الضوء ويتحرك بحركتك',
-  },
-  {
-    question: 'له عين ولا يرى، فما هو؟',
-    options: ['الإبرة', 'التمثال', 'المرآة', 'النافذة'],
-    answer: 'الإبرة',
-    hint: 'نُدخل الخيط في ثقبها الصغير',
-  },
-  {
-    question: 'ما هو الشيء الذي له أوراق وليس بنبات؟',
-    options: ['الكتاب', 'الباب', 'الجسر', 'المصباح'],
-    answer: 'الكتاب',
-    hint: 'نقرأ فيه ونقلّب صفحاته',
-  },
 ];
 
 const NUMBERS_BANK: QuestionItem[] = [
@@ -698,36 +452,6 @@ const NUMBERS_BANK: QuestionItem[] = [
     answer: '100',
     hint: 'اقسم 400 على 4',
   },
-  {
-    question: 'ما هو ناتج (9 × 9) - 21؟',
-    options: ['60', '62', '58', '64'],
-    answer: '60',
-    hint: '9 × 9 يساوي 81',
-  },
-  {
-    question: 'إذا بدأت الجولة الساعة 8:15 واستمرت 45 دقيقة، متى تنتهي؟',
-    options: ['9:00', '8:50', '9:15', '8:45'],
-    answer: '9:00',
-    hint: '15 دقيقة + 45 دقيقة = 60 دقيقة (ساعة كاملة)',
-  },
-  {
-    question: 'ما هو مجموع زوايا المثلث بالدرجات؟',
-    options: ['180 درجة', '90 درجة', '270 درجة', '360 درجة'],
-    answer: '180 درجة',
-    hint: 'نصف الزاوية المستقيمة',
-  },
-  {
-    question: 'ما هو ناتج 1000 تقسيم 8؟',
-    options: ['125', '120', '150', '100'],
-    answer: '125',
-    hint: '8 × 125 يساوي 1000',
-  },
-  {
-    question: 'ما هو ناتج (25 × 2) + (15 × 2)؟',
-    options: ['80', '70', '90', '60'],
-    answer: '80',
-    hint: '50 + 30 = 80',
-  },
 ];
 
 const GENERAL_BANK: QuestionItem[] = [
@@ -778,36 +502,6 @@ const GENERAL_BANK: QuestionItem[] = [
     options: ['المحيط الهادئ', 'المحيط الأطلسي', 'المحيط الهندي', 'المحيط المتجمد الشمالي'],
     answer: 'المحيط الهادئ',
     hint: 'يغطي مساحة واسعة بين آسيا والأمريكتين',
-  },
-  {
-    question: 'ما هو أعمق خندق بحري في العالم؟',
-    options: ['خندق ماريانا', 'خندق سوندا', 'خندق بورتوريكو', 'خندق جاوة'],
-    answer: 'خندق ماريانا',
-    hint: 'يقع في غرب المحيط الهادئ',
-  },
-  {
-    question: 'ما هي عاصمة اليابان؟',
-    options: ['طوكيو', 'كيوتو', 'أوساكا', 'هيروشيما'],
-    answer: 'طوكيو',
-    hint: 'من أكبر المدن الحضرية في العالم',
-  },
-  {
-    question: 'ما هو الغاز الأكثر وفرة في الغلاف الجوي للأرض؟',
-    options: ['النيتروجين', 'الأكسجين', 'ثاني أكسيد الكربون', 'الهيليوم'],
-    answer: 'النيتروجين',
-    hint: 'يشكل نحو 78% من الهواء الجاف',
-  },
-  {
-    question: 'ما هو الحيوان البحري الذي يملك ثلاثة قلوب؟',
-    options: ['الأخطبوط', 'الدلفين', 'الحوت الأزرق', 'القرش'],
-    answer: 'الأخطبوط',
-    hint: 'يتميز بالذكاء والقدرة على التمويه',
-  },
-  {
-    question: 'ما هي لغة البرمجة الأشهر لبناء صفحات الويب التفاعلية؟',
-    options: ['TypeScript / JavaScript', 'SQL', 'Assembly', 'COBOL'],
-    answer: 'TypeScript / JavaScript',
-    hint: 'تعمل مباشرة في المتصفح وتدعم واجهات React',
   },
 ];
 
@@ -875,7 +569,7 @@ function getBankForTopic(topic: TopicKey): QuestionItem[] {
   }
 }
 
-const INITIAL_TEAMS = ['فريق 1', 'فريق 2', 'فريق 3', 'فريق 4'];
+const INITIAL_TEAMS = ['فريق اليمين', 'فريق اليسار', 'فريق 3', 'فريق 4'];
 
 export default function HomePage() {
   const [config, setConfig] = useState<BrandConfig>(DEFAULT_CONFIG);
@@ -1060,6 +754,71 @@ export default function HomePage() {
   const currentTeamLabel =
     teamMode === 'solo' ? 'فردي' : teamNames[activeTeamIdx] || `فريق ${activeTeamIdx + 1}`;
 
+  const renderTeamCard = (idx: number) => {
+    const isSelected = activeTeamIdx === idx;
+    return (
+      <div
+        key={idx}
+        style={{
+          backgroundColor: config.surfaceColor,
+          borderColor: isSelected ? config.primaryColor : 'rgba(255,255,255,0.18)',
+        }}
+        className="w-full border-2 p-4 text-center"
+      >
+        <button
+          type="button"
+          onClick={() => setActiveTeamIdx(idx)}
+          style={{
+            backgroundColor: isSelected ? config.primaryColor : 'rgba(255,255,255,0.08)',
+            color: isSelected ? '#070911' : '#f8fafc',
+          }}
+          className="mb-2.5 w-full py-1.5 text-xs font-black uppercase tracking-wider"
+        >
+          {isSelected ? 'الفريق النشط الآن' : 'تحديد كفريق نشط'}
+        </button>
+
+        <input
+          type="text"
+          value={teamNames[idx]}
+          onChange={(e) => {
+            const copy = [...teamNames];
+            copy[idx] = e.target.value;
+            setTeamNames(copy);
+          }}
+          className="mb-3 w-full border border-white/20 bg-black/45 px-3 py-2 text-center text-base font-black text-white"
+        />
+
+        <div
+          style={{ color: config.highlightColor }}
+          className="mb-4 text-4xl font-black"
+        >
+          {scores[idx] || 0}
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTeamIdx(idx);
+              addScore(idx, 100);
+            }}
+            style={{ backgroundColor: config.primaryColor }}
+            className="py-2.5 text-sm font-black text-slate-950"
+          >
+            +100
+          </button>
+          <button
+            type="button"
+            onClick={() => addScore(idx, -50)}
+            className="border border-rose-400/50 bg-rose-600/25 py-2.5 text-sm font-black text-rose-100"
+          >
+            -50
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div
       dir="rtl"
@@ -1076,9 +835,9 @@ export default function HomePage() {
           0% { background-position: 200% center; }
           100% { background-position: -200% center; }
         }
-        @keyframes logoFloat {
-          0%, 100% { transform: translateY(0px) scale(1); }
-          50% { transform: translateY(-6px) scale(1.03); }
+        @keyframes squarePulse {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-4px); }
         }
         .merged-shimmer-text {
           background: linear-gradient(
@@ -1095,43 +854,35 @@ export default function HomePage() {
           color: transparent;
           animation: shimmerSweep 5.5s linear infinite;
         }
-        .az-animated-logo {
-          animation: logoFloat 3.6s ease-in-out infinite;
+        .az-square-mark {
+          animation: squarePulse 3.4s ease-in-out infinite;
         }
       `}</style>
 
-      {/* خلفية لونية متناسقة حسب الثيم المختار */}
-      <div
-        className="pointer-events-none fixed inset-0 z-0 opacity-45"
-        style={{
-          background: `radial-gradient(circle at 50% 15%, ${config.primaryColor}2b 0%, transparent 48%), radial-gradient(circle at 15% 85%, ${config.secondaryColor}26 0%, transparent 46%), radial-gradient(circle at 85% 82%, ${config.highlightColor}20 0%, transparent 46%)`,
-        }}
-      />
-
-      {/* شريط علوي مختصر */}
+      {/* شريط علوي مربع حاد */}
       <header
         style={{
-          backgroundColor: `${config.surfaceColor}f2`,
-          borderColor: `${config.primaryColor}38`,
+          backgroundColor: config.surfaceColor,
+          borderColor: config.primaryColor,
         }}
-        className="sticky top-0 z-30 w-full border-b backdrop-blur-md"
+        className="sticky top-0 z-30 w-full border-b-2"
       >
-        <div className="flex w-full flex-wrap items-center justify-between gap-3 px-4 sm:px-7 py-3">
+        <div className="flex w-full flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3">
           <button
             type="button"
             onClick={() => setStage('welcome')}
-            className="flex items-center gap-3 text-right"
+            className="flex items-center gap-3"
           >
             <span
               style={{
                 borderColor: config.primaryColor,
-                background: `linear-gradient(135deg, ${config.primaryColor}33, ${config.secondaryColor}33)`,
+                backgroundColor: `${config.primaryColor}26`,
               }}
-              className="flex h-10 w-10 items-center justify-center rounded-2xl border text-base font-black text-white"
+              className="flex h-10 w-10 items-center justify-center border-2 text-base font-black text-white"
             >
               AZ
             </span>
-            <span className="merged-shimmer-text text-base sm:text-lg font-black tracking-wide">
+            <span className="merged-shimmer-text text-lg font-black tracking-wider">
               AZ Gaming
             </span>
           </button>
@@ -1140,7 +891,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setStage('welcome')}
-              className="rounded-xl border border-white/10 bg-white/5 px-4 py-1.5 text-sm font-bold text-slate-100 hover:bg-white/10"
+              className="border border-white/20 bg-black/35 px-4 py-1.5 text-sm font-black text-white hover:bg-white/10"
             >
               البداية
             </button>
@@ -1148,17 +899,18 @@ export default function HomePage() {
               type="button"
               onClick={() => setStage('games')}
               style={{
-                background: `linear-gradient(135deg, ${config.primaryColor}, ${config.secondaryColor})`,
+                backgroundColor: config.primaryColor,
+                color: '#070911',
               }}
-              className="rounded-xl px-4 py-1.5 text-sm font-black text-slate-950 hover:opacity-95"
+              className="px-4 py-1.5 text-sm font-black hover:opacity-95"
             >
               الألعاب (33)
             </button>
             <button
               type="button"
               onClick={() => enterGame('g-33')}
-              style={{ borderColor: config.primaryColor, color: config.primaryColor }}
-              className="rounded-xl border bg-black/30 px-4 py-1.5 text-sm font-black hover:bg-white/5"
+              style={{ borderColor: config.highlightColor, color: config.highlightColor }}
+              className="border-2 bg-black/40 px-4 py-1.5 text-sm font-black hover:bg-white/10"
             >
               مقلب الكوميديا
             </button>
@@ -1166,100 +918,73 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="relative z-10 flex w-full flex-1 flex-col px-3 sm:px-6 py-5">
-        {/* شاشة الترحيب */}
+      <main className="flex w-full flex-1 flex-col px-3 sm:px-6 py-6">
+        {/* 1) شاشة الترحيب: هيكل مربع حاد بالكامل، بدون دوائر وبدون أزرار تغيير ألوان هنا */}
         {stage === 'welcome' && (
-          <section className="flex w-full flex-1 flex-col items-center justify-center py-6 text-center">
+          <section className="flex w-full flex-1 items-center justify-center py-4 text-center">
             <div
               style={{
                 backgroundColor: config.surfaceColor,
-                borderColor: `${config.primaryColor}55`,
+                borderColor: config.primaryColor,
               }}
-              className="w-full max-w-4xl rounded-[2rem] border-2 px-6 py-10 sm:px-12 sm:py-12 shadow-2xl"
+              className="w-full max-w-4xl border-2 px-6 py-12 sm:px-12"
             >
-              {/* لمعة متحركة لاسم مدموج فوق AZ Gaming */}
-              <div className="mb-3 text-xs sm:text-sm font-black tracking-[0.22em] uppercase">
+              {/* لمعة متحركة فوق AZ Gaming */}
+              <div className="mb-2 text-xs sm:text-sm font-black tracking-[0.22em] uppercase">
                 <span className="merged-shimmer-text">{config.mergedTitle}</span>
               </div>
 
               {/* AZ Gaming بالأجنبي */}
               <div
                 style={{ color: config.highlightColor }}
-                className="mb-6 text-2xl sm:text-3xl font-black tracking-wider"
+                className="mb-7 text-2xl sm:text-3xl font-black tracking-wider"
               >
                 AZ Gaming
               </div>
 
-              {/* شعار AZ المتحرك في المنتصف مباشرة فوق العنوان */}
-              <div className="az-animated-logo mx-auto mb-7 flex h-32 w-32 items-center justify-center">
+              {/* شعار AZ مربع حاد يتوسط الشاشة مباشرة فوق العنوان */}
+              <div className="az-square-mark mx-auto mb-7 flex h-28 w-28 items-center justify-center">
                 <div
                   style={{
                     borderColor: config.primaryColor,
-                    background: `linear-gradient(145deg, ${config.primaryColor}2e, ${config.secondaryColor}36)`,
-                    boxShadow: `0 12px 34px ${config.primaryColor}2e`,
+                    backgroundColor: `${config.secondaryColor}2b`,
                   }}
-                  className="flex h-28 w-28 items-center justify-center rounded-full border-2"
+                  className="flex h-28 w-28 items-center justify-center border-2"
                 >
-                  <span className="merged-shimmer-text text-4xl sm:text-5xl font-black tracking-wider">
+                  <span className="merged-shimmer-text text-5xl font-black tracking-wider">
                     AZ
                   </span>
                 </div>
               </div>
 
-              {/* العنوان المطلوب */}
               <h1 className="mb-4 text-3xl sm:text-5xl font-black leading-tight text-white">
                 {config.welcomeTitle}
               </h1>
 
-              {/* نص ترحيبي جميل وبسيط */}
-              <p className="mx-auto mb-8 max-w-2xl text-lg sm:text-2xl font-medium leading-relaxed text-slate-200">
+              <p className="mx-auto mb-9 max-w-2xl text-xl sm:text-2xl font-medium leading-relaxed text-slate-200">
                 {config.welcomeBody}
               </p>
-
-              {/* تغيير ألوان اللعبة كلها بضغطة زر */}
-              <div className="mx-auto mb-8 max-w-2xl rounded-2xl border border-white/10 bg-black/25 p-4">
-                <div className="mb-3 text-sm font-black text-slate-300">
-                  غيّر ألوان اللعبة كلها بضغطة زر:
-                </div>
-                <div className="flex flex-wrap items-center justify-center gap-2.5">
-                  {COLOR_THEMES.map((theme) => {
-                    const active = config.themeId === theme.id;
-                    return (
-                      <button
-                        key={theme.id}
-                        type="button"
-                        onClick={() => applyColorTheme(theme)}
-                        style={{
-                          borderColor: active ? '#ffffff' : theme.primary,
-                          background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})`,
-                        }}
-                        className={`rounded-xl border-2 px-4 py-2 text-sm font-black text-slate-950 transition ${
-                          active ? 'scale-105 ring-2 ring-white/50' : 'opacity-90 hover:opacity-100'
-                        }`}
-                      >
-                        {theme.name}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
 
               <div className="flex flex-wrap items-center justify-center gap-4">
                 <button
                   type="button"
                   onClick={() => setStage('games')}
                   style={{
-                    background: `linear-gradient(135deg, ${config.primaryColor}, ${config.secondaryColor})`,
+                    backgroundColor: config.primaryColor,
+                    color: '#070911',
                   }}
-                  className="rounded-2xl px-9 py-4 text-xl sm:text-2xl font-black text-slate-950 shadow-lg transition hover:scale-[1.02]"
+                  className="px-10 py-4 text-xl sm:text-2xl font-black transition hover:opacity-95"
                 >
                   {config.welcomeButton}
                 </button>
                 <button
                   type="button"
                   onClick={() => enterGame('g-33')}
-                  style={{ borderColor: config.highlightColor, color: config.highlightColor }}
-                  className="rounded-2xl border-2 bg-black/30 px-7 py-4 text-lg sm:text-xl font-black hover:bg-white/5"
+                  style={{
+                    borderColor: config.secondaryColor,
+                    backgroundColor: `${config.secondaryColor}24`,
+                  }}
+                  className="border-2 px-8 py-4 text-lg sm:text-xl font-black text-white hover:bg-white/10"
                 >
                   مقلب الكوميديا (33)
                 </button>
@@ -1268,23 +993,51 @@ export default function HomePage() {
           </section>
         )}
 
-        {/* شاشة الألعاب (33 لعبة) */}
+        {/* 2) صفحة الألعاب: هنا فقط يظهر شريط تغيير الألوان بضغطة زر + تصنيفات + 33 لعبة مربعة حادة */}
         {stage === 'games' && (
           <section className="w-full space-y-6 text-center">
             <div
               style={{
                 backgroundColor: config.surfaceColor,
-                borderColor: `${config.primaryColor}4d`,
+                borderColor: config.primaryColor,
               }}
-              className="flex w-full flex-col items-center justify-between gap-4 rounded-3xl border p-6 md:flex-row md:text-right"
+              className="w-full border-2 p-5 sm:p-6"
             >
-              <div>
-                <div className="merged-shimmer-text text-xs sm:text-sm font-black tracking-widest">
-                  AZ Gaming
+              <div className="mb-5 flex flex-col items-center justify-between gap-4 border-b border-white/15 pb-5 lg:flex-row">
+                <div>
+                  <div className="merged-shimmer-text text-xs sm:text-sm font-black tracking-widest">
+                    AZ Gaming
+                  </div>
+                  <h1 className="mt-1 text-2xl sm:text-4xl font-black text-white">
+                    قاعة الألعاب (33 لعبة)
+                  </h1>
                 </div>
-                <h1 className="mt-1 text-2xl sm:text-4xl font-black text-white">
-                  قاعة الألعاب (33 لعبة)
-                </h1>
+
+                {/* أزرار تغيير ألوان اللعبة كلها بضغطة زر في الأعلى داخل صفحة الألعاب */}
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <span className="text-xs sm:text-sm font-black text-slate-300">
+                    ألوان المنصة:
+                  </span>
+                  {COLOR_THEMES.map((theme) => {
+                    const active = config.themeId === theme.id;
+                    return (
+                      <button
+                        key={theme.id}
+                        type="button"
+                        onClick={() => applyColorTheme(theme)}
+                        style={{
+                          backgroundColor: theme.primary,
+                          borderColor: active ? '#ffffff' : '#000000',
+                        }}
+                        className={`border-2 px-3.5 py-2 text-xs sm:text-sm font-black text-slate-950 ${
+                          active ? 'ring-2 ring-white' : 'opacity-85 hover:opacity-100'
+                        }`}
+                      >
+                        {theme.name}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="flex flex-wrap justify-center gap-2">
@@ -1298,15 +1051,15 @@ export default function HomePage() {
                       style={
                         active
                           ? {
-                              background: `linear-gradient(135deg, ${config.primaryColor}, ${config.secondaryColor})`,
-                              color: '#060812',
+                              backgroundColor: config.secondaryColor,
+                              color: '#ffffff',
                             }
                           : undefined
                       }
-                      className={`rounded-xl px-4 py-2 text-sm font-black transition ${
+                      className={`px-4 py-2 text-sm font-black ${
                         active
-                          ? ''
-                          : 'border border-white/10 bg-black/25 text-slate-200 hover:bg-white/10'
+                          ? 'border-2 border-white'
+                          : 'border border-white/15 bg-black/35 text-slate-200 hover:bg-white/10'
                       }`}
                     >
                       {cat}
@@ -1324,17 +1077,17 @@ export default function HomePage() {
                   onClick={() => enterGame(game.id)}
                   style={{
                     backgroundColor: config.surfaceColor,
-                    borderColor: `${config.primaryColor}55`,
+                    borderColor: config.primaryColor,
                   }}
-                  className="flex flex-col items-center justify-between rounded-3xl border-2 p-6 text-center transition hover:-translate-y-1"
+                  className="flex flex-col items-center justify-between border-2 p-6 text-center transition hover:bg-white/[0.03]"
                 >
                   <div className="w-full">
                     <span
                       style={{
-                        backgroundColor: `${config.secondaryColor}26`,
+                        backgroundColor: `${config.secondaryColor}33`,
                         color: config.highlightColor,
                       }}
-                      className="inline-block rounded-xl px-3.5 py-1 text-xs font-black"
+                      className="inline-block border border-white/15 px-3.5 py-1 text-xs font-black"
                     >
                       {game.badge} • {game.category}
                     </span>
@@ -1353,10 +1106,10 @@ export default function HomePage() {
 
                   <div
                     style={{
-                      background: `linear-gradient(135deg, ${config.primaryColor}28, ${config.secondaryColor}28)`,
-                      color: '#ffffff',
+                      backgroundColor: config.primaryColor,
+                      color: '#070911',
                     }}
-                    className="mt-5 w-full rounded-xl py-2.5 text-sm font-black"
+                    className="mt-5 w-full py-2.5 text-sm font-black"
                   >
                     دخول اللعبة ←
                   </div>
@@ -1366,414 +1119,365 @@ export default function HomePage() {
           </section>
         )}
 
-        {/* شاشة اللعب التفاعلي — السؤال والخيارات والنتائج كلها في المنتصف وبحجم كبير */}
+        {/* 3) صفحة اللعب: توزيع يمين ويسار حقيقي للفرق، والأسئلة والخيارات في النص */}
         {stage === 'play' && (
           <section className="flex w-full flex-1 flex-col gap-5 text-center">
-            {/* شريط اللعبة العلوي */}
+            {/* شريط التحكم العلوي */}
             <div
               style={{
                 backgroundColor: config.surfaceColor,
-                borderColor: `${config.primaryColor}55`,
+                borderColor: config.primaryColor,
               }}
-              className="flex w-full flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 sm:px-6 py-3.5"
+              className="flex w-full flex-wrap items-center justify-between gap-3 border-2 px-4 sm:px-6 py-3.5"
             >
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <span
                   style={{
-                    backgroundColor: `${config.secondaryColor}2b`,
+                    backgroundColor: `${config.secondaryColor}33`,
                     color: config.highlightColor,
                   }}
-                  className="rounded-xl px-3.5 py-1 text-xs sm:text-sm font-black"
+                  className="border border-white/15 px-3.5 py-1 text-xs sm:text-sm font-black"
                 >
                   {activeGame.badge} • {activeGame.category}
                 </span>
                 <h1 className="text-xl sm:text-3xl font-black text-white">{activeGame.title}</h1>
-                <span className="rounded-xl bg-black/35 px-3.5 py-1 text-xs sm:text-sm font-bold text-slate-200">
+                <span className="border border-white/15 bg-black/40 px-3.5 py-1 text-xs sm:text-sm font-bold text-slate-200">
                   سؤال {(qIndex % questionsList.length) + 1} / {questionsList.length}
                 </span>
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setTeamMode('solo')}
+                  className={`border px-3.5 py-1.5 text-xs font-black ${
+                    teamMode === 'solo'
+                      ? 'border-white bg-white text-slate-950'
+                      : 'border-white/20 bg-black/35 text-white'
+                  }`}
+                >
+                  فردي
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTeamMode('two')}
+                  style={
+                    teamMode === 'two'
+                      ? { backgroundColor: config.primaryColor, color: '#070911' }
+                      : undefined
+                  }
+                  className={`border px-3.5 py-1.5 text-xs font-black ${
+                    teamMode === 'two'
+                      ? 'border-white'
+                      : 'border-white/20 bg-black/35 text-white'
+                  }`}
+                >
+                  فريقان (يمين / يسار)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTeamMode('four')}
+                  style={
+                    teamMode === 'four'
+                      ? { backgroundColor: config.secondaryColor, color: '#ffffff' }
+                      : undefined
+                  }
+                  className={`border px-3.5 py-1.5 text-xs font-black ${
+                    teamMode === 'four'
+                      ? 'border-white'
+                      : 'border-white/20 bg-black/35 text-white'
+                  }`}
+                >
+                  4 فرق
+                </button>
+
                 <span
                   style={{ color: secondsLeft <= 7 ? '#fb7185' : config.primaryColor }}
-                  className="rounded-xl border border-white/10 bg-black/35 px-3.5 py-1.5 text-sm font-black"
+                  className="border border-white/20 bg-black/40 px-3.5 py-1.5 text-sm font-black"
                 >
                   {secondsLeft}ث
                 </span>
                 <button
                   type="button"
                   onClick={() => setTimerRunning((r) => !r)}
-                  className="rounded-xl border border-white/15 bg-black/30 px-3.5 py-1.5 text-xs sm:text-sm font-bold text-white hover:bg-white/10"
+                  className="border border-white/20 bg-black/35 px-3 py-1.5 text-xs font-bold text-white"
                 >
                   {timerRunning ? 'إيقاف' : 'مؤقت'}
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setTimerRunning(false);
-                    setSecondsLeft(30);
-                  }}
-                  className="rounded-xl border border-white/15 bg-black/30 px-3 py-1.5 text-xs sm:text-sm font-bold text-slate-200 hover:bg-white/10"
+                  onClick={resetAllScores}
+                  className="border border-white/20 bg-black/35 px-3 py-1.5 text-xs font-bold text-slate-200"
                 >
-                  إعادة
+                  تصفير
                 </button>
                 <button
                   type="button"
                   onClick={() => setStage('games')}
-                  className="rounded-xl bg-rose-600 px-4 py-1.5 text-xs sm:text-sm font-black text-white hover:bg-rose-500"
+                  className="bg-rose-600 px-4 py-1.5 text-xs font-black text-white"
                 >
                   ✕ خروج
                 </button>
               </div>
             </div>
 
-            {/* اختيار الفريق المستهدف للسؤال الحالي + تبديل سريع للألوان */}
-            <div
-              style={{
-                backgroundColor: config.surfaceColor,
-                borderColor: `${config.secondaryColor}55`,
-              }}
-              className="flex w-full flex-wrap items-center justify-center gap-2.5 rounded-2xl border px-4 py-3.5"
-            >
-              <span className="text-sm font-black text-slate-200">اختيار الفريق:</span>
-              <button
-                type="button"
-                onClick={() => setTeamMode('solo')}
-                className={`rounded-xl px-4 py-1.5 text-xs sm:text-sm font-black ${
-                  teamMode === 'solo'
-                    ? 'bg-white text-slate-950'
-                    : 'bg-black/30 text-slate-200 hover:bg-white/10'
-                }`}
-              >
-                فردي
-              </button>
-              <button
-                type="button"
-                onClick={() => setTeamMode('two')}
-                style={
-                  teamMode === 'two'
-                    ? { backgroundColor: config.primaryColor, color: '#060812' }
-                    : undefined
-                }
-                className={`rounded-xl px-4 py-1.5 text-xs sm:text-sm font-black ${
-                  teamMode === 'two' ? '' : 'bg-black/30 text-slate-200 hover:bg-white/10'
-                }`}
-              >
-                فريقان
-              </button>
-              <button
-                type="button"
-                onClick={() => setTeamMode('four')}
-                style={
-                  teamMode === 'four'
-                    ? { backgroundColor: config.secondaryColor, color: '#ffffff' }
-                    : undefined
-                }
-                className={`rounded-xl px-4 py-1.5 text-xs sm:text-sm font-black ${
-                  teamMode === 'four' ? '' : 'bg-black/30 text-slate-200 hover:bg-white/10'
-                }`}
-              >
-                4 فرق
-              </button>
+            {/* هيكل ثلاثي الأعمدة: فريق اليمين في اليمين، السؤال والخيارات في النص، وفريق اليسار في اليسار */}
+            <div className="grid w-full flex-1 grid-cols-1 gap-5 lg:grid-cols-12">
+              {/* العمود الأيمن: يظهر في جهة اليمين */}
+              <aside className="flex flex-col gap-4 lg:col-span-3">
+                <div
+                  style={{
+                    backgroundColor: config.surfaceColor,
+                    borderColor: config.primaryColor,
+                  }}
+                  className="border-2 px-4 py-2.5 text-sm font-black text-white"
+                >
+                  جهة اليمين
+                </div>
 
-              {teamMode !== 'solo' &&
-                Array.from({ length: teamCount }).map((_, idx) => {
-                  const selected = activeTeamIdx === idx;
-                  return (
+                {teamMode === 'solo' && (
+                  <div
+                    style={{
+                      backgroundColor: config.surfaceColor,
+                      borderColor: config.primaryColor,
+                    }}
+                    className="border-2 p-5 text-center"
+                  >
+                    <div className="mb-2 text-base font-black text-slate-200">رصيد اللاعب</div>
+                    <div style={{ color: config.highlightColor }} className="mb-4 text-4xl font-black">
+                      {soloScore}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => addScore(0, 100)}
+                        style={{ backgroundColor: config.primaryColor }}
+                        className="py-2.5 text-sm font-black text-slate-950"
+                      >
+                        +100
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => addScore(0, -50)}
+                        className="border border-rose-400/50 bg-rose-600/25 py-2.5 text-sm font-black text-rose-100"
+                      >
+                        -50
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {teamMode === 'two' && renderTeamCard(0)}
+
+                {teamMode === 'four' && (
+                  <>
+                    {renderTeamCard(0)}
+                    {renderTeamCard(2)}
+                  </>
+                )}
+              </aside>
+
+              {/* العمود الأوسط: السؤال والخيارات والإجابة في النص تماماً وبحجم كبير */}
+              <div
+                style={{
+                  backgroundColor: config.surfaceColor,
+                  borderColor: config.primaryColor,
+                }}
+                className="flex flex-col justify-between border-2 px-5 py-8 sm:px-9 sm:py-9 lg:col-span-6"
+              >
+                <div className="w-full">
+                  <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
+                    <span
+                      style={{ color: config.highlightColor }}
+                      className="text-sm sm:text-base font-black"
+                    >
+                      الدور: {currentTeamLabel} • {statusNote}
+                    </span>
                     <button
-                      key={idx}
                       type="button"
-                      onClick={() => setActiveTeamIdx(idx)}
+                      onClick={() => setAutoScoreOnPick((a) => !a)}
+                      className="border border-white/20 bg-black/35 px-3 py-1 text-xs font-bold text-slate-200"
+                    >
+                      {autoScoreOnPick ? 'احتساب تلقائي: مفعل' : 'احتساب تلقائي: مغلق'}
+                    </button>
+                  </div>
+
+                  {/* نص السؤال في المنتصف */}
+                  <div className="mb-7 border-2 border-white/15 bg-black/40 px-6 py-8 sm:px-8 sm:py-10 text-center">
+                    <h2 className="text-2xl sm:text-4xl lg:text-[2.6rem] font-black leading-relaxed text-white">
+                      {currentQ.question}
+                    </h2>
+                  </div>
+
+                  {showHint && currentQ.hint && (
+                    <div
+                      style={{
+                        borderColor: config.highlightColor,
+                        backgroundColor: `${config.highlightColor}22`,
+                      }}
+                      className="mb-6 border-2 px-5 py-4 text-center text-xl font-bold text-white"
+                    >
+                      تلميح: {currentQ.hint}
+                    </div>
+                  )}
+
+                  {/* خيارات الإجابة الكبيرة في المنتصف */}
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {currentQ.options.map((opt, idx) => {
+                      const chosen = pickedOption === opt;
+                      const right = opt === currentQ.answer;
+                      let stateStyle =
+                        'border-white/20 bg-black/35 text-white hover:border-white/60 hover:bg-white/10';
+                      let tag = '';
+
+                      if (chosen && right) {
+                        stateStyle = 'border-emerald-400 bg-emerald-500/25 text-emerald-100';
+                        tag = 'صحيحة ✓';
+                      } else if (chosen && !right) {
+                        stateStyle = 'border-rose-400 bg-rose-500/25 text-rose-100';
+                        tag = 'خاطئة ✕';
+                      } else if (showAnswer && right) {
+                        stateStyle = 'border-emerald-400/80 bg-emerald-500/20 text-emerald-100';
+                        tag = 'الإجابة ✓';
+                      }
+
+                      return (
+                        <button
+                          key={`${opt}-${idx}`}
+                          type="button"
+                          onClick={() => handleSelectOption(opt)}
+                          className={`flex flex-col items-center justify-center gap-2 border-2 px-5 py-6 text-center text-2xl sm:text-3xl font-black transition ${stateStyle}`}
+                        >
+                          <span>{opt}</span>
+                          {tag && (
+                            <span className="border border-white/20 bg-black/50 px-3 py-0.5 text-sm font-black">
+                              {tag}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {pickedOption !== null && (
+                    <div
+                      className={`mt-6 border-2 px-6 py-4 text-center text-2xl font-black ${
+                        isPickedCorrect
+                          ? 'border-emerald-400 bg-emerald-500/25 text-emerald-100'
+                          : 'border-rose-400 bg-rose-500/25 text-rose-100'
+                      }`}
+                    >
+                      {isPickedCorrect
+                        ? `إجابة صحيحة ✓ (${pickedOption}) — ${currentTeamLabel}`
+                        : `إجابة خاطئة ✕ — اخترت: (${pickedOption})`}
+                    </div>
+                  )}
+
+                  {showAnswer && (
+                    <div
                       style={{
                         borderColor: config.primaryColor,
-                        backgroundColor: selected ? config.primaryColor : 'rgba(0,0,0,0.3)',
-                        color: selected ? '#060812' : '#f8fafc',
+                        backgroundColor: `${config.primaryColor}29`,
                       }}
-                      className="rounded-xl border px-4 py-1.5 text-xs sm:text-sm font-black transition"
+                      className="mt-4 border-2 px-6 py-4 text-center text-2xl sm:text-3xl font-black text-white"
                     >
-                      {teamNames[idx] || `فريق ${idx + 1}`}
-                    </button>
-                  );
-                })}
-
-              <button
-                type="button"
-                onClick={() => setAutoScoreOnPick((a) => !a)}
-                className={`rounded-xl border px-3.5 py-1.5 text-xs font-black ${
-                  autoScoreOnPick
-                    ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
-                    : 'border-white/15 bg-black/30 text-slate-400'
-                }`}
-              >
-                {autoScoreOnPick ? 'احتساب تلقائي: مفعل' : 'احتساب تلقائي: مغلق'}
-              </button>
-
-              {/* أزرار سريعة لتغيير الألوان داخل اللعبة */}
-              <div className="flex items-center gap-1.5">
-                {COLOR_THEMES.map((theme) => (
-                  <button
-                    key={theme.id}
-                    type="button"
-                    title={theme.name}
-                    onClick={() => applyColorTheme(theme)}
-                    style={{ backgroundColor: theme.primary }}
-                    className={`h-6 w-6 rounded-full border-2 ${
-                      config.themeId === theme.id ? 'border-white scale-110' : 'border-black/40'
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* بطاقة السؤال الرئيسية — كل شيء متوسّط في المنتصف وبحجم كبير */}
-            <div
-              style={{
-                backgroundColor: config.surfaceColor,
-                borderColor: `${config.primaryColor}77`,
-              }}
-              className="flex w-full flex-1 flex-col items-center justify-between rounded-[2rem] border-2 px-5 py-8 sm:px-10 sm:py-10 shadow-2xl"
-            >
-              <div className="w-full max-w-5xl">
-                <div
-                  style={{ color: config.highlightColor }}
-                  className="mb-3 text-sm sm:text-base font-black"
-                >
-                  الدور الحالي: {currentTeamLabel} • {statusNote}
-                </div>
-
-                {/* نص السؤال الكبير في المنتصف */}
-                <div className="mb-7 rounded-3xl border border-white/10 bg-black/35 px-6 py-8 sm:px-10 sm:py-10 text-center">
-                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black leading-relaxed text-white">
-                    {currentQ.question}
-                  </h2>
-                </div>
-
-                {showHint && currentQ.hint && (
-                  <div
-                    style={{
-                      borderColor: config.highlightColor,
-                      backgroundColor: `${config.highlightColor}1c`,
-                      color: '#f8fafc',
-                    }}
-                    className="mb-6 rounded-2xl border px-6 py-4 text-center text-xl sm:text-2xl font-bold"
-                  >
-                    تلميح: {currentQ.hint}
-                  </div>
-                )}
-
-                {/* الخيارات الكبيرة المتوسّطة في المنتصف */}
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  {currentQ.options.map((opt, idx) => {
-                    const chosen = pickedOption === opt;
-                    const right = opt === currentQ.answer;
-                    let styleClass =
-                      'border-white/15 bg-black/30 text-white hover:border-white/50 hover:bg-white/10';
-                    let badgeText = '';
-
-                    if (chosen && right) {
-                      styleClass = 'border-emerald-400 bg-emerald-500/25 text-emerald-100';
-                      badgeText = 'صحيحة ✓';
-                    } else if (chosen && !right) {
-                      styleClass = 'border-rose-400 bg-rose-500/25 text-rose-100';
-                      badgeText = 'خاطئة ✕';
-                    } else if (showAnswer && right) {
-                      styleClass = 'border-emerald-400/80 bg-emerald-500/20 text-emerald-100';
-                      badgeText = 'الإجابة ✓';
-                    }
-
-                    return (
-                      <button
-                        key={`${opt}-${idx}`}
-                        type="button"
-                        onClick={() => handleSelectOption(opt)}
-                        className={`flex flex-col items-center justify-center gap-2 rounded-2xl border-2 px-6 py-6 sm:py-7 text-center text-2xl sm:text-3xl font-black transition ${styleClass}`}
-                      >
-                        <span>{opt}</span>
-                        {badgeText && (
-                          <span className="rounded-xl bg-black/45 px-4 py-1 text-base font-black">
-                            {badgeText}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {pickedOption !== null && (
-                  <div
-                    className={`mt-6 rounded-2xl border-2 px-6 py-5 text-center text-2xl sm:text-3xl font-black ${
-                      isPickedCorrect
-                        ? 'border-emerald-400 bg-emerald-500/20 text-emerald-100'
-                        : 'border-rose-400 bg-rose-500/20 text-rose-100'
-                    }`}
-                  >
-                    {isPickedCorrect
-                      ? `إجابة صحيحة ✓ (${pickedOption}) — ${currentTeamLabel}`
-                      : `إجابة خاطئة ✕ — اخترت: (${pickedOption})`}
-                  </div>
-                )}
-
-                {showAnswer && (
-                  <div
-                    style={{
-                      borderColor: config.primaryColor,
-                      backgroundColor: `${config.primaryColor}24`,
-                      color: '#ffffff',
-                    }}
-                    className="mt-4 rounded-2xl border-2 px-6 py-5 text-center text-2xl sm:text-3xl font-black"
-                  >
-                    الإجابة الصحيحة: {currentQ.answer}
-                  </div>
-                )}
-              </div>
-
-              {/* أزرار التحكم بالسؤال متوسّطة */}
-              <div className="mt-8 flex w-full max-w-5xl flex-wrap items-center justify-center gap-3 border-t border-white/10 pt-6">
-                <button
-                  type="button"
-                  onClick={() => setShowAnswer((v) => !v)}
-                  style={{ backgroundColor: config.primaryColor }}
-                  className="rounded-2xl px-6 py-3.5 text-lg font-black text-slate-950 hover:opacity-95"
-                >
-                  {showAnswer ? 'إخفاء الإجابة' : 'كشف الإجابة'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowHint((h) => !h)}
-                  className="rounded-2xl border border-white/20 bg-black/30 px-6 py-3.5 text-lg font-bold text-white hover:bg-white/10"
-                >
-                  تلميح
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQIndex((p) => (p - 1 + questionsList.length) % questionsList.length);
-                    setPickedOption(null);
-                    setShowAnswer(false);
-                    setShowHint(false);
-                  }}
-                  className="rounded-2xl border border-white/20 bg-black/30 px-6 py-3.5 text-lg font-black text-white hover:bg-white/10"
-                >
-                  السابق
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQIndex((p) => (p + 1) % questionsList.length);
-                    setPickedOption(null);
-                    setShowAnswer(false);
-                    setShowHint(false);
-                  }}
-                  style={{
-                    background: `linear-gradient(135deg, ${config.primaryColor}, ${config.secondaryColor})`,
-                  }}
-                  className="rounded-2xl px-8 py-3.5 text-lg sm:text-xl font-black text-slate-950 hover:opacity-95"
-                >
-                  السؤال التالي ←
-                </button>
-              </div>
-            </div>
-
-            {/* لوحة النقاط */}
-            <div
-              style={{
-                backgroundColor: config.surfaceColor,
-                borderColor: `${config.primaryColor}44`,
-              }}
-              className="w-full rounded-3xl border p-6 text-center"
-            >
-              <div className="mb-4 flex flex-wrap items-center justify-center gap-4">
-                <h3 className="text-xl font-black text-white">النقاط</h3>
-                <button
-                  type="button"
-                  onClick={resetAllScores}
-                  className="rounded-xl border border-white/15 bg-black/30 px-4 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/10"
-                >
-                  تصفير النقاط
-                </button>
-              </div>
-
-              {teamMode === 'solo' ? (
-                <div className="mx-auto flex max-w-xl flex-wrap items-center justify-center gap-5 rounded-2xl border border-white/10 bg-black/30 px-6 py-4">
-                  <div className="text-3xl font-black text-white">{soloScore} نقطة</div>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => addScore(0, 100)}
-                      style={{ backgroundColor: config.primaryColor }}
-                      className="rounded-xl px-5 py-2 text-sm font-black text-slate-950"
-                    >
-                      +100
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => addScore(0, -50)}
-                      className="rounded-xl border border-rose-400/40 bg-rose-500/20 px-4 py-2 text-sm font-bold text-rose-200"
-                    >
-                      -50
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {Array.from({ length: teamCount }).map((_, idx) => (
-                    <div
-                      key={idx}
-                      style={{
-                        borderColor: activeTeamIdx === idx ? config.primaryColor : 'rgba(255,255,255,0.1)',
-                      }}
-                      className="rounded-2xl border-2 bg-black/30 p-4 text-center"
-                    >
-                      <input
-                        type="text"
-                        value={teamNames[idx]}
-                        onChange={(e) => {
-                          const copy = [...teamNames];
-                          copy[idx] = e.target.value;
-                          setTeamNames(copy);
-                        }}
-                        className="mb-2 w-full rounded-xl border border-white/15 bg-black/40 px-3 py-1.5 text-center text-sm font-black text-white"
-                      />
-                      <div
-                        style={{ color: config.highlightColor }}
-                        className="mb-3 text-3xl font-black"
-                      >
-                        {scores[idx] || 0} نقطة
-                      </div>
-                      <div className="flex justify-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActiveTeamIdx(idx);
-                            addScore(idx, 100);
-                          }}
-                          style={{ backgroundColor: config.primaryColor }}
-                          className="flex-1 rounded-xl py-2 text-sm font-black text-slate-950"
-                        >
-                          +100
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => addScore(idx, -50)}
-                          className="rounded-xl border border-rose-400/40 bg-rose-500/20 px-3 py-2 text-sm font-bold text-rose-200"
-                        >
-                          -50
-                        </button>
-                      </div>
+                      الإجابة الصحيحة: {currentQ.answer}
                     </div>
-                  ))}
+                  )}
                 </div>
-              )}
+
+                {/* أزرار التحكم بالأسئلة */}
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-3 border-t border-white/15 pt-6">
+                  <button
+                    type="button"
+                    onClick={() => setShowAnswer((v) => !v)}
+                    style={{ backgroundColor: config.primaryColor, color: '#070911' }}
+                    className="px-6 py-3.5 text-lg font-black"
+                  >
+                    {showAnswer ? 'إخفاء الإجابة' : 'كشف الإجابة'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowHint((h) => !h)}
+                    className="border-2 border-white/25 bg-black/35 px-6 py-3.5 text-lg font-bold text-white hover:bg-white/10"
+                  >
+                    تلميح
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQIndex((p) => (p - 1 + questionsList.length) % questionsList.length);
+                      setPickedOption(null);
+                      setShowAnswer(false);
+                      setShowHint(false);
+                    }}
+                    className="border-2 border-white/25 bg-black/35 px-6 py-3.5 text-lg font-black text-white hover:bg-white/10"
+                  >
+                    السابق
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQIndex((p) => (p + 1) % questionsList.length);
+                      setPickedOption(null);
+                      setShowAnswer(false);
+                      setShowHint(false);
+                    }}
+                    style={{ backgroundColor: config.secondaryColor, color: '#ffffff' }}
+                    className="px-8 py-3.5 text-lg sm:text-xl font-black"
+                  >
+                    السؤال التالي ←
+                  </button>
+                </div>
+              </div>
+
+              {/* العمود الأيسر: يظهر في جهة اليسار */}
+              <aside className="flex flex-col gap-4 lg:col-span-3">
+                <div
+                  style={{
+                    backgroundColor: config.surfaceColor,
+                    borderColor: config.secondaryColor,
+                  }}
+                  className="border-2 px-4 py-2.5 text-sm font-black text-white"
+                >
+                  جهة اليسار
+                </div>
+
+                {teamMode === 'solo' && (
+                  <div
+                    style={{
+                      backgroundColor: config.surfaceColor,
+                      borderColor: config.secondaryColor,
+                    }}
+                    className="border-2 p-5 text-center"
+                  >
+                    <div className="mb-2 text-base font-black text-slate-200">اللعبة الحالية</div>
+                    <div style={{ color: config.primaryColor }} className="text-xl font-black">
+                      {activeGame.title}
+                    </div>
+                    <div className="mt-2 text-sm text-slate-300">{activeGame.reward}</div>
+                  </div>
+                )}
+
+                {teamMode === 'two' && renderTeamCard(1)}
+
+                {teamMode === 'four' && (
+                  <>
+                    {renderTeamCard(1)}
+                    {renderTeamCard(3)}
+                  </>
+                )}
+              </aside>
             </div>
 
-            {/* إضافة سؤال جديد */}
+            {/* إضافة سؤال مخصص للعبة الحالية */}
             <form
               onSubmit={handleAddQuestion}
               style={{
                 backgroundColor: config.surfaceColor,
-                borderColor: `${config.primaryColor}44`,
+                borderColor: config.primaryColor,
               }}
-              className="w-full rounded-3xl border p-6 text-center"
+              className="w-full border-2 p-6 text-center"
             >
               <h3 className="mb-4 text-xl font-black text-white">
                 إضافة سؤال إلى «{activeGame.title}»
@@ -1784,27 +1488,27 @@ export default function HomePage() {
                   placeholder="اكتب السؤال..."
                   value={customQ}
                   onChange={(e) => setCustomQ(e.target.value)}
-                  className="rounded-xl border border-white/15 bg-black/35 px-4 py-2.5 text-center text-base text-white"
+                  className="border border-white/20 bg-black/40 px-4 py-2.5 text-center text-base text-white"
                 />
                 <input
                   type="text"
                   placeholder="الخيارات مفصولة بفاصلة"
                   value={customOpts}
                   onChange={(e) => setCustomOpts(e.target.value)}
-                  className="rounded-xl border border-white/15 bg-black/35 px-4 py-2.5 text-center text-base text-white"
+                  className="border border-white/20 bg-black/40 px-4 py-2.5 text-center text-base text-white"
                 />
                 <input
                   type="text"
                   placeholder="الإجابة الصحيحة"
                   value={customAns}
                   onChange={(e) => setCustomAns(e.target.value)}
-                  className="rounded-xl border border-white/15 bg-black/35 px-4 py-2.5 text-center text-base text-white"
+                  className="border border-white/20 bg-black/40 px-4 py-2.5 text-center text-base text-white"
                 />
               </div>
               <button
                 type="submit"
-                style={{ backgroundColor: config.highlightColor }}
-                className="mt-4 rounded-xl px-7 py-2.5 text-base font-black text-slate-950 hover:opacity-95"
+                style={{ backgroundColor: config.highlightColor, color: '#070911' }}
+                className="mt-4 px-7 py-2.5 text-base font-black"
               >
                 + إضافة وعرض السؤال
               </button>
